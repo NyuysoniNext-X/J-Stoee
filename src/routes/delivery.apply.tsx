@@ -78,6 +78,15 @@ function DeliveryApplyPage() {
   const submit = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error(t("deliveryApply.signInFirst"));
+      const {
+        data: { user: authenticatedUser },
+        error: authError,
+      } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!authenticatedUser || authenticatedUser.id !== user.id) {
+        throw new Error(t("deliveryApply.signInFirst"));
+      }
+
       const [id_url, license_url, company_document_url] = await Promise.all([
         uploadDoc(idFile, "id"),
         uploadDoc(licenseFile, "license"),

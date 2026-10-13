@@ -120,7 +120,7 @@ function AdminWithdrawals() {
           .map((event) => ({
             ...event,
             actor_name: event.actor_id
-              ? names.get(event.actor_id) ?? event.actor_id.slice(0, 10) + "…"
+              ? (names.get(event.actor_id) ?? event.actor_id.slice(0, 10) + "…")
               : undefined,
           })),
       })) as WithdrawalRequest[];
