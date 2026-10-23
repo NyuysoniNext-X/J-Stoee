@@ -1,4 +1,9 @@
-# MTN MoMo + Orange Money — setup guide
+# Future v2: MTN MoMo + Orange Money setup guide
+
+> **Not active in the current checkout.** The current checkout uses manual payment
+> confirmation only. These notes describe a possible future instant-payment flow;
+> do not deploy or enable it until that flow has been implemented, reviewed, and
+> explicitly approved for release.
 
 The payment code runs in ONE Supabase Edge Function (`payments`), so it works
 wherever your website is hosted and your API keys never reach the browser.
