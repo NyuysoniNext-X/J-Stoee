@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Heart, ShoppingCart, Truck, ShieldCheck, RotateCcw, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { formatXAF } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
 import { fetchProduct, useProducts, useReviews } from "@/lib/queries";
 import { useCart, useWishlist } from "@/lib/store";
 import { ProductCard } from "@/components/shop/ProductCard";

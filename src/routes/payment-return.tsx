@@ -95,9 +95,7 @@ function PaymentReturn() {
         <>
           <Clock className="h-14 w-14 mx-auto text-amber-500" />
           <h1 className="font-display text-2xl font-bold">{t("payment.waiting")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("payment.notReceivedYet")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("payment.notReceivedYet")}</p>
           <div className="flex justify-center gap-3">
             <Button
               className="rounded-full"
@@ -122,9 +120,7 @@ function PaymentReturn() {
             <Loader2 className="h-14 w-14 mx-auto animate-spin text-gold" />
           )}
           <h1 className="font-display text-2xl font-bold">{t("payment.confirming")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("payment.approvePrompt")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("payment.approvePrompt")}</p>
         </>
       )}
     </div>

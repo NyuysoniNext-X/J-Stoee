@@ -10,9 +10,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1536px] px-6 py-16 grid gap-10 grid-cols-2 sm:grid-cols-3 md:grid-cols-6">
         <div className="col-span-2 sm:col-span-3 md:col-span-2 space-y-4">
           <Logo />
-          <p className="text-sm text-navy-foreground/70 max-w-sm">
-            {t("footer.description")}
-          </p>
+          <p className="text-sm text-navy-foreground/70 max-w-sm">{t("footer.description")}</p>
           <div className="flex items-center gap-2 text-sm text-navy-foreground/70">
             <MapPin className="h-4 w-4 text-gold" /> {t("footer.location")}
           </div>

@@ -2,13 +2,24 @@ import { useI18n } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Wallet, Loader2, CheckCircle2, XCircle, Clock, Phone, RefreshCw } from "lucide-react";
+import {
+  Wallet,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Phone,
+  RefreshCw,
+  Link as LinkIcon,
+  Send,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatXAF } from "@/lib/mock-data";
+import { Input } from "@/components/ui/input";
+import { formatXAF } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/_admin/admin/payments")({
   component: AdminPayments,
@@ -33,6 +44,20 @@ type Verification = {
   order_number?: string;
 };
 
+type PickupOrder = {
+  id: string;
+  group_number: string;
+  buyer_id: string;
+  buyer_email?: string;
+  total: number;
+  payment_method: string;
+  payment_status: string;
+  payment_link: string | null;
+  payment_phone: string | null;
+  payment_amount: number | null;
+  created_at: string;
+};
+
 const STATUS_COLORS: Record<string, string> = {
   pending: "bg-amber-500/15 text-amber-600 border-amber-500/30",
   confirmed: "bg-gold-500/15 text-gold-700 border-gold-500/30",
@@ -50,6 +75,8 @@ function AdminPayments() {
   const qc = useQueryClient();
   const [filter, setFilter] = useState<"pending" | "confirmed" | "rejected" | "all">("pending");
   const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
+  const [paymentLinks, setPaymentLinks] = useState<Record<string, string>>({});
+  const [pickupRejectReasons, setPickupRejectReasons] = useState<Record<string, string>>({});
 
   const {
     data: verifications = [],
@@ -80,7 +107,16 @@ function AdminPayments() {
   });
 
   const confirm = useMutation({
-    mutationFn: async (v: Verification) => {
+    mutationFn: async (v: Verification | { order_group_id: string }) => {
+      // Handle pickup orders (only order_group_id provided)
+      if ("order_group_id" in v && !("id" in v)) {
+        const { error } = await supabase.rpc("confirm_order_group_payment", {
+          p_group: v.order_group_id,
+        });
+        if (error) throw error;
+        return;
+      }
+
       // New checkouts: one shared function confirms the whole order group (every
       // per-store order, the escrow status) and notifies the buyer.
       if (v.order_group_id) {
@@ -119,6 +155,53 @@ function AdminPayments() {
     onSuccess: () => {
       toast.success(t("roles.payment_confirmed_order_moved"));
       qc.invalidateQueries({ queryKey: ["admin-payment-verifications"] });
+      qc.invalidateQueries({ queryKey: ["admin-pickup-awaiting"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const rejectPickupPayment = useMutation({
+    mutationFn: async ({ groupId, reason }: { groupId: string; reason: string }) => {
+      // Cancel the order group - this will restore inventory
+      const { error } = await supabase.rpc("restore_order_group_inventory", {
+        p_group: groupId,
+      });
+      if (error) throw error;
+
+      // Update order status to failed
+      const { error: updateErr } = await supabase
+        .from("order_groups")
+        .update({ payment_status: "failed" })
+        .eq("id", groupId);
+      if (updateErr) throw updateErr;
+
+      // Update orders to cancelled
+      const { error: ordersErr } = await supabase
+        .from("orders")
+        .update({
+          status: "cancelled",
+          cancelled_reason: reason.trim() || "Pickup payment not completed",
+        })
+        .eq("order_group_id", groupId);
+      if (ordersErr) throw ordersErr;
+
+      // Get buyer_id for notification
+      const { data: group } = await supabase
+        .from("order_groups")
+        .select("buyer_id, group_number")
+        .eq("id", groupId)
+        .single();
+      if (group) {
+        await supabase.from("notifications").insert({
+          user_id: group.buyer_id,
+          title: "Payment not completed",
+          body: `Payment for order ${group.group_number} was not completed. The order has been cancelled and reserved stock released.`,
+        });
+      }
+    },
+    onSuccess: () => {
+      toast.success(t("roles.payment_rejected_buyer_notified_and_stock_released"));
+      qc.invalidateQueries({ queryKey: ["admin-pickup-awaiting"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -165,6 +248,112 @@ function AdminPayments() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  // Fetch pickup orders (orders without payment_verifications but with pickup flow)
+  const {
+    data: pickupOrders = [],
+    isLoading: isLoadingPickup,
+    refetch: refetchPickup,
+  } = useQuery({
+    queryKey: ["admin-pickup-orders"],
+    queryFn: async () => {
+      try {
+        const { data, error } = await supabase
+          .from("order_groups")
+          .select("*")
+          .eq("payment_status", "pending")
+          .is("payment_link", null)
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (error) throw error;
+        const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
+        const buyerIds = [...new Set(rows.map((r) => r.buyer_id as string))];
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("id, display_name")
+          .in("id", buyerIds);
+        const names = new Map((profs ?? []).map((p) => [p.id, p.display_name]));
+        return rows.map((r) => ({
+          id: r.id as string,
+          group_number: r.group_number as string,
+          buyer_id: r.buyer_id as string,
+          buyer_email: names.get(r.buyer_id as string) ?? undefined,
+          total: r.total as number,
+          payment_method: r.payment_method as string,
+          payment_status: r.payment_status as string,
+          payment_link: r.payment_link as string | null,
+          payment_phone: (r.payment_phone as string | null) ?? null,
+          payment_amount: (r.payment_amount as number | null) ?? null,
+          created_at: r.created_at as string,
+        })) as PickupOrder[];
+      } catch (err) {
+        // If columns don't exist yet, return empty array
+        console.warn("Pickup orders query failed (columns may not exist yet):", err);
+        return [];
+      }
+    },
+  });
+
+  // Fetch pickup orders with payment link sent (awaiting payment completion)
+  const {
+    data: pickupAwaitingPayment = [],
+    isLoading: isLoadingAwaiting,
+    refetch: refetchAwaiting,
+  } = useQuery({
+    queryKey: ["admin-pickup-awaiting"],
+    queryFn: async () => {
+      try {
+        const { data, error } = await supabase
+          .from("order_groups")
+          .select("*")
+          .eq("payment_status", "pending")
+          .not("payment_link", "is", null)
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (error) throw error;
+        const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
+        const buyerIds = [...new Set(rows.map((r) => r.buyer_id as string))];
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("id, display_name")
+          .in("id", buyerIds);
+        const names = new Map((profs ?? []).map((p) => [p.id, p.display_name]));
+        return rows.map((r) => ({
+          id: r.id as string,
+          group_number: r.group_number as string,
+          buyer_id: r.buyer_id as string,
+          buyer_email: names.get(r.buyer_id as string) ?? undefined,
+          total: r.total as number,
+          payment_method: r.payment_method as string,
+          payment_status: r.payment_status as string,
+          payment_link: r.payment_link as string | null,
+          payment_phone: (r.payment_phone as string | null) ?? null,
+          payment_amount: (r.payment_amount as number | null) ?? null,
+          created_at: r.created_at as string,
+        })) as PickupOrder[];
+      } catch (err) {
+        // If columns don't exist yet, return empty array
+        console.warn("Pickup awaiting payment query failed (columns may not exist yet):", err);
+        return [];
+      }
+    },
+  });
+
+  const updatePaymentLink = useMutation({
+    mutationFn: async ({ groupId, link }: { groupId: string; link: string }) => {
+      const { error } = await supabase.rpc("update_order_payment_link", {
+        p_group: groupId,
+        p_payment_link: link,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t("roles.payment_link_updated"));
+      qc.invalidateQueries({ queryKey: ["admin-pickup-orders"] });
+      setPaymentLinks({});
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const filtered = verifications.filter((v) => filter === "all" || v.status === filter);
   const pendingCount = verifications.filter((v) => v.status === "pending").length;
 
@@ -201,6 +390,268 @@ function AdminPayments() {
       </div>
 
       <AttentionPanel />
+
+      {/* Pickup Orders Section */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 className="font-display text-xl font-semibold">Pickup Payment Orders</h2>
+            <p className="text-sm text-muted-foreground">
+              Generate Pickup payment links for these orders
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            onClick={() => refetchPickup()}
+          >
+            <RefreshCw className="h-4 w-4 mr-1.5" /> Refresh
+          </Button>
+        </div>
+        {pickupOrders.length === 0 ? (
+          <div className="text-center py-10 border border-dashed border-border rounded-2xl">
+            <p className="text-muted-foreground">No pickup orders awaiting payment link</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {pickupOrders.map((order) => (
+              <div key={order.id} className="bg-card border border-border rounded-2xl p-5">
+                <div className="flex flex-col md:flex-row md:items-start gap-4">
+                  <div className="flex-1 space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant="outline"
+                        className="text-xs bg-gold/15 text-gold-700 border-gold/30"
+                      >
+                        Awaiting Link
+                      </Badge>
+                      <span className="text-xs font-mono text-muted-foreground">
+                        Order #{order.group_number}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {new Date(order.created_at).toLocaleString()}
+                      </span>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-2">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Order Total
+                        </p>
+                        <p className="font-display font-semibold text-lg">
+                          {formatXAF(order.total)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Payment Amount
+                        </p>
+                        <p className="font-display font-semibold text-lg text-gold">
+                          {order.payment_amount ? formatXAF(order.payment_amount) : "—"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Payment Phone
+                        </p>
+                        <p className="text-sm font-medium font-mono">
+                          {order.payment_phone || "—"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Method
+                        </p>
+                        <p className="text-sm font-medium flex items-center gap-1">
+                          <Phone className="h-3.5 w-3.5 text-gold" />
+                          {METHOD_LABELS[order.payment_method] ?? order.payment_method}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Buyer
+                        </p>
+                        <p className="text-sm truncate">
+                          {order.buyer_email ?? order.buyer_id.slice(0, 12) + "…"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2 shrink-0 md:items-end">
+                    <div className="flex gap-2 items-end">
+                      <Input
+                        placeholder="https://pickup.cm/pay/..."
+                        value={paymentLinks[order.id] ?? ""}
+                        onChange={(e) =>
+                          setPaymentLinks((p) => ({ ...p, [order.id]: e.target.value }))
+                        }
+                        className="h-9 w-full md:w-72 font-mono text-sm"
+                      />
+                      <Button
+                        size="sm"
+                        className="rounded-full bg-gold text-gold-foreground hover:bg-gold/90 h-9"
+                        disabled={!paymentLinks[order.id]?.trim() || updatePaymentLink.isPending}
+                        onClick={() =>
+                          updatePaymentLink.mutate({
+                            groupId: order.id,
+                            link: paymentLinks[order.id]!,
+                          })
+                        }
+                      >
+                        <Send className="h-4 w-4 mr-1" /> Send
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Generate Pickup link and send to buyer
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Pickup Orders Awaiting Payment */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 className="font-display text-xl font-semibold">
+              Pickup Orders - Awaiting Payment
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Confirm payment when buyer completes payment via Pickup link
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            onClick={() => refetchAwaiting()}
+          >
+            <RefreshCw className="h-4 w-4 mr-1.5" /> Refresh
+          </Button>
+        </div>
+        {pickupAwaitingPayment.length === 0 ? (
+          <div className="text-center py-10 border border-dashed border-border rounded-2xl">
+            <p className="text-muted-foreground">No pickup orders awaiting payment confirmation</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {pickupAwaitingPayment.map((order) => (
+              <div key={order.id} className="bg-card border border-border rounded-2xl p-5">
+                <div className="flex flex-col md:flex-row md:items-start gap-4">
+                  <div className="flex-1 space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant="outline"
+                        className="text-xs bg-blue-500/15 text-blue-700 border-blue-500/30"
+                      >
+                        Awaiting Payment
+                      </Badge>
+                      <span className="text-xs font-mono text-muted-foreground">
+                        Order #{order.group_number}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {new Date(order.created_at).toLocaleString()}
+                      </span>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-2">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Order Total
+                        </p>
+                        <p className="font-display font-semibold text-lg">
+                          {formatXAF(order.total)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Payment Amount
+                        </p>
+                        <p className="font-display font-semibold text-lg text-gold">
+                          {order.payment_amount ? formatXAF(order.payment_amount) : "—"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Payment Phone
+                        </p>
+                        <p className="text-sm font-medium font-mono">
+                          {order.payment_phone || "—"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Pickup Link
+                        </p>
+                        <a
+                          href={order.payment_link ?? "#"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm font-medium text-gold hover:underline flex items-center gap-1"
+                        >
+                          <LinkIcon className="h-3.5 w-3.5" />
+                          {order.payment_link?.slice(0, 20)}…
+                        </a>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          Buyer
+                        </p>
+                        <p className="text-sm truncate">
+                          {order.buyer_email ?? order.buyer_id.slice(0, 12) + "…"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2 shrink-0 md:items-end">
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full text-destructive hover:bg-destructive/10"
+                        disabled={rejectPickupPayment.isPending || confirm.isPending}
+                        onClick={() =>
+                          rejectPickupPayment.mutate({
+                            groupId: order.id,
+                            reason: pickupRejectReasons[order.id] ?? "",
+                          })
+                        }
+                      >
+                        <XCircle className="h-4 w-4 mr-1" /> Reject
+                      </Button>
+                      <Button
+                        size="sm"
+                        className="rounded-full bg-gold text-gold-foreground hover:bg-gold/90"
+                        disabled={confirm.isPending || rejectPickupPayment.isPending}
+                        onClick={() => confirm.mutate({ order_group_id: order.id } as Verification)}
+                      >
+                        <CheckCircle2 className="h-4 w-4 mr-1" /> Confirm Payment
+                      </Button>
+                    </div>
+                    <input
+                      className="h-8 rounded-lg px-3 bg-secondary border border-transparent focus:outline-none focus:border-destructive text-xs w-full md:w-56"
+                      placeholder={t("roles.rejection_reason_optional")}
+                      value={pickupRejectReasons[order.id] ?? ""}
+                      onChange={(e) =>
+                        setPickupRejectReasons((p) => ({ ...p, [order.id]: e.target.value }))
+                      }
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Confirm when payment is received
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Info banner */}
       <div className="mb-6 bg-amber-500/10 border border-amber-500/30 rounded-2xl px-5 py-4 flex items-start gap-3 text-sm">

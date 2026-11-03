@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { Package, Truck, MapPin, Check, ChevronLeft, X, Star } from "lucide-react";
 import { ORDERS, STATUS_META, type OrderStatus, type Order } from "@/lib/mock-orders";
-import { formatXAF } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/orders/track/$id")({

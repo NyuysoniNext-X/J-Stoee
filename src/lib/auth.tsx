@@ -83,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.log("Role change detected:", payload);
           // Role changed, refresh immediately
           void fetchRoles(user.id);
-        }
+        },
       )
       .subscribe();
 
@@ -119,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     setRoles([]);
     // Force navigation to home after sign out
-    window.location.href = '/';
+    window.location.href = "/";
   };
 
   const hasRole = (role: AppRole) => roles.includes(role);

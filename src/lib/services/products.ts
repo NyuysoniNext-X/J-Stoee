@@ -24,6 +24,8 @@ export type StorefrontProduct = {
   stock: number;
 };
 
+export type Product = StorefrontProduct;
+
 type ProductJoinRow = Product & {
   categories: { name: string } | null;
   seller_stores: { store_name: string } | null;

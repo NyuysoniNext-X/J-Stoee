@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
-import { formatXAF } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/orders/")({
   component: OrdersList,

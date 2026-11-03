@@ -83,12 +83,9 @@ function LoginPage() {
             <Logo className="[&_span]:text-white [&_.text-gold]:text-gold" />
             <div className="mt-12">
               <h2 className="font-display text-2xl font-bold leading-snug">
-                {t("auth.welcomeBack")}{" "}
-                <Hand className="inline h-5 w-5 text-gold align-[-0.1em]" />
+                {t("auth.welcomeBack")} <Hand className="inline h-5 w-5 text-gold align-[-0.1em]" />
               </h2>
-              <p className="text-sm text-white/60 mt-2">
-                {t("auth.signInIntro")}
-              </p>
+              <p className="text-sm text-white/60 mt-2">{t("auth.signInIntro")}</p>
             </div>
             <ul className="mt-8 space-y-3">
               {FEATURES.map(({ icon: Icon, key }) => (

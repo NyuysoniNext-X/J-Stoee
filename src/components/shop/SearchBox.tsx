@@ -41,12 +41,14 @@ export function SearchBox({
   const suggestions = useMemo(() => {
     const q = value.trim().toLowerCase();
     if (!q) return [];
-    return allProducts.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.seller.toLowerCase().includes(q),
-    ).slice(0, 5);
+    return allProducts
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.seller.toLowerCase().includes(q),
+      )
+      .slice(0, 5);
   }, [value, allProducts]);
 
   function goToShop(q: string) {

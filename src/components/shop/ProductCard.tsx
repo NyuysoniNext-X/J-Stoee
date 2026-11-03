@@ -3,7 +3,8 @@ import { Heart, ShoppingCart, Eye, Minus, Plus, Crown, Star, Megaphone } from "l
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { useState } from "react";
-import { formatXAF, type Product } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
+import type { Product } from "@/lib/services/products";
 import { useCart, useWishlist } from "@/lib/store";
 import { Badge } from "@/components/ui/badge";
 import { StarRating } from "@/components/shop/StarRating";

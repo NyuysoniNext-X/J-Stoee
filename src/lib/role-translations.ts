@@ -497,6 +497,10 @@ export const roleTranslations: Record<string, { en: string; fr: string }> = {
     fr: "Approuvez ou masquez les produits sur le site.",
   },
   "roles.refresh": { en: "Refresh", fr: "Actualiser" },
+  "roles.payment_link_updated": {
+    en: "Payment link updated and buyer notified",
+    fr: "Lien de paiement mis à jour et acheteur notifié",
+  },
   "roles.pending_approval": { en: "Pending approval", fr: "En attente d'approbation" },
   "roles.unable_to_load_products_please_try_again": {
     en: "Unable to load products. Please try again.",

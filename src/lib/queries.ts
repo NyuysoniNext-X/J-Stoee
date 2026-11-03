@@ -1,14 +1,29 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import {
-  CATEGORIES as MOCK_CATEGORIES,
-  getReviews as getMockReviews,
-  type Product,
-  type Review,
-} from "@/lib/mock-data";
+import { Backpack, Gift, Home, Shirt, ShoppingBag, Smartphone, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { productsService } from "@/lib/services";
 import { supabase } from "@/integrations/supabase/client";
 import { BOOST_TIER_ORDER, type SellerBoostTier } from "@/lib/types";
+import type { StorefrontProduct as Product } from "@/lib/services/products";
+
+export type Review = {
+  id: string;
+  productId: string;
+  author: string;
+  rating: number;
+  comment: string;
+  date: string;
+};
+
+const FALLBACK_CATEGORIES = [
+  { slug: "fashion", name: "Fashion", icon: Shirt },
+  { slug: "electronics", name: "Electronics", icon: Smartphone },
+  { slug: "school", name: "School", icon: Backpack },
+  { slug: "home", name: "Home & Living", icon: Home },
+  { slug: "beauty", name: "Beauty", icon: Sparkles },
+  { slug: "sports", name: "Sports", icon: ShoppingBag },
+  { slug: "accessories", name: "Accessories", icon: Gift },
+] as const satisfies ReadonlyArray<{ slug: string; name: string; icon: LucideIcon }>;
 
 // ── Plain async fetchers (for router loaders — loaders can't call hooks) ─────
 
@@ -44,7 +59,7 @@ export async function fetchBestSellerIds(limit = 8): Promise<string[]> {
   }
 }
 
-/** Fetch categories - returns mock as fallback since categories are platform-defined */
+/** Fetch categories. Falls back to the platform-defined defaults if the table is empty. */
 export async function fetchCategories(): Promise<CategoryItem[]> {
   try {
     const { data, error } = await supabase.from("categories").select("slug, name");
@@ -52,14 +67,18 @@ export async function fetchCategories(): Promise<CategoryItem[]> {
       return data.map((c: { slug: string; name: string }) => ({
         slug: c.slug,
         name: c.name,
-        icon: ICON_MAP.get(c.slug) ?? MOCK_CATEGORIES[0].icon,
+        icon: ICON_MAP.get(c.slug) ?? FALLBACK_CATEGORIES[0].icon,
       }));
     }
   } catch {
     // fall through
   }
-  // Categories are platform-defined, so mock fallback is acceptable
-  return MOCK_CATEGORIES;
+
+  return [...FALLBACK_CATEGORIES].map((c) => ({
+    slug: c.slug,
+    name: c.name,
+    icon: c.icon,
+  }));
 }
 
 // ── React Query hooks ─────────────────────────────────────────────────────
@@ -80,7 +99,7 @@ export function useProducts(opts?: { category?: string }): UseQueryResult<Produc
 
 export type CategoryItem = { slug: string; name: string; icon: LucideIcon };
 
-const ICON_MAP = new Map<string, LucideIcon>(MOCK_CATEGORIES.map((c) => [c.slug, c.icon]));
+const ICON_MAP = new Map<string, LucideIcon>(FALLBACK_CATEGORIES.map((c) => [c.slug, c.icon]));
 
 export function useCategories(): UseQueryResult<CategoryItem[]> {
   return useQuery({
@@ -112,7 +131,7 @@ export function useReviews(productId: string): UseQueryResult<Review[]> {
       } catch {
         // fall through
       }
-      return getMockReviews(productId);
+      return [];
     },
     staleTime: 30_000,
   });

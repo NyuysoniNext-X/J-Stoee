@@ -9,11 +9,15 @@ import {
   ShieldCheck,
   Wallet,
   PartyPopper,
+  Clock,
+  Link as LinkIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatFCFA } from "@/lib/format";
 import { PLATFORM_FEE_PCT, DELIVERY_FEE_PCT } from "@/lib/constants";
 import { useI18n } from "@/lib/i18n";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/order-success")({
   component: SuccessPage,
@@ -34,9 +38,35 @@ const STEPS = [
   { icon: MapPin, key: "order.delivered" },
 ];
 
+const PICKUP_STEPS = [
+  { icon: Clock, key: "order.awaitingLink" },
+  { icon: CheckCircle2, key: "order.paid" },
+  { icon: Package, key: "order.preparing" },
+  { icon: Truck, key: "order.shipped" },
+  { icon: MapPin, key: "order.delivered" },
+];
+
 function SuccessPage() {
   const { t } = useI18n();
   const { orderId, total } = Route.useSearch();
+
+  // Fetch order group to get payment link and status
+  const { data: orderGroup } = useQuery({
+    queryKey: ["order-group", orderId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("order_groups")
+        .select("*")
+        .eq("group_number", orderId)
+        .single();
+      if (error) throw error;
+      return data as { payment_link: string | null; payment_status: string } | null;
+    },
+    enabled: !!orderId,
+  });
+
+  const hasPaymentLink = !!orderGroup?.payment_link;
+  const isPickupFlow = true; // All orders now use pickup flow
   const sellerCut = total * (1 - (PLATFORM_FEE_PCT + DELIVERY_FEE_PCT) / 100);
 
   return (
@@ -56,8 +86,14 @@ function SuccessPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25 }}
       >
-        <h1 className="font-display text-4xl font-bold mt-6">{t("order.confirmed")}</h1>
-        <p className="text-muted-foreground mt-2">{t("order.confirmationDetails", { orderId })}</p>
+        <h1 className="font-display text-4xl font-bold mt-6">
+          {isPickupFlow ? t("order.awaitingPaymentLink") : t("order.confirmed")}
+        </h1>
+        <p className="text-muted-foreground mt-2">
+          {isPickupFlow
+            ? t("order.awaitingPaymentLinkMessage", { orderId })
+            : t("order.confirmationDetails", { orderId })}
+        </p>
       </motion.div>
 
       {/* Order details card */}
@@ -69,12 +105,56 @@ function SuccessPage() {
       >
         <Row label={t("order.orderId")} value={orderId} />
         <Row label={t("order.amountPaid")} value={formatFCFA(total)} />
-        <Row label={t("order.status")} value={t("order.heldEscrow")} highlight />
+        <Row
+          label={t("order.status")}
+          value={
+            isPickupFlow
+              ? t("order.awaitingLink")
+              : hasPaymentLink
+                ? t("order.linkSent")
+                : t("order.heldEscrow")
+          }
+          highlight
+        />
+        {hasPaymentLink && (
+          <Row
+            label={t("order.paymentLink")}
+            value={
+              <a
+                href={orderGroup.payment_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gold hover:underline flex items-center gap-1"
+              >
+                <LinkIcon className="h-3.5 w-3.5" />
+                {t("order.payNow")}
+              </a>
+            }
+          />
+        )}
         <Row label={t("order.deliveryEta")} value={t("order.todayDouala")} />
       </motion.div>
 
+      {/* Pickup notice */}
+      {isPickupFlow && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4 }}
+          className="mt-4 rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-sm text-amber-700 dark:text-amber-400"
+        >
+          <div className="flex items-start gap-3">
+            <Clock className="h-5 w-5 mt-0.5 shrink-0" />
+            <div>
+              <p className="font-semibold">{t("order.pickupNoticeTitle")}</p>
+              <p className="mt-1">{t("order.pickupNoticeMessage")}</p>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
       {/* Escrow breakdown */}
-      {total > 0 && (
+      {total > 0 && !isPickupFlow && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -117,22 +197,32 @@ function SuccessPage() {
         transition={{ delay: 0.5 }}
         className="mt-8 flex items-center justify-between"
       >
-        {STEPS.map((s, i) => (
+        {(isPickupFlow ? PICKUP_STEPS : STEPS).map((s, i) => (
           <div key={s.key} className="flex items-center gap-0">
             <div className="flex flex-col items-center gap-1">
               <div
-                className={`h-10 w-10 rounded-full flex items-center justify-center ${i === 0 ? "bg-gold text-gold-foreground" : "bg-muted text-muted-foreground"}`}
+                className={`h-10 w-10 rounded-full flex items-center justify-center ${
+                  !isPickupFlow && i === 0
+                    ? "bg-gold text-gold-foreground"
+                    : "bg-muted text-muted-foreground"
+                }`}
               >
                 <s.icon className="h-4 w-4" />
               </div>
               <span
-                className={`text-[10px] text-center leading-tight ${i === 0 ? "font-semibold" : "text-muted-foreground"}`}
+                className={`text-[10px] text-center leading-tight ${
+                  !isPickupFlow && i === 0 ? "font-semibold" : "text-muted-foreground"
+                }`}
               >
                 {t(s.key)}
               </span>
             </div>
-            {i < STEPS.length - 1 && (
-              <div className={`h-px w-8 sm:w-12 mx-1 mb-4 ${i === 0 ? "bg-gold" : "bg-border"}`} />
+            {i < (isPickupFlow ? PICKUP_STEPS : STEPS).length - 1 && (
+              <div
+                className={`h-px w-8 sm:w-12 mx-1 mb-4 ${
+                  !isPickupFlow && i === 0 ? "bg-gold" : "bg-border"
+                }`}
+              />
             )}
           </div>
         ))}

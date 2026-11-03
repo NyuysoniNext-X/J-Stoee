@@ -11,7 +11,7 @@ import {
 } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { BOOST_TIER_ORDER, type SellerBoostTier } from "@/lib/types";
-import type { Product } from "@/lib/mock-data";
+import type { Product } from "@/lib/services/products";
 import { useI18n } from "@/lib/i18n";
 
 type Search = { category?: string; sort?: string; q?: string };
@@ -197,9 +197,7 @@ function ShopPage() {
                   : t("common.noProductsForFilters")}
               </p>
               <p className="text-sm text-muted-foreground mt-1">
-                {search.q
-                  ? t("common.noSearchResults")
-                  : t("common.widenSelection")}
+                {search.q ? t("common.noSearchResults") : t("common.widenSelection")}
               </p>
             </div>
           ) : (

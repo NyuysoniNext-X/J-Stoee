@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import useCartDetailed, { useCart, useCartSubtotal } from "@/lib/store";
-import { formatXAF } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 
@@ -24,9 +24,7 @@ function CartPage() {
       <div className="mx-auto max-w-md text-center py-24 px-6">
         <ShoppingBag className="h-16 w-16 text-gold mx-auto mb-4" />
         <h1 className="font-display text-3xl font-bold">{t("cart.empty")}</h1>
-        <p className="text-muted-foreground mt-2">
-          {t("cart.discover")}
-        </p>
+        <p className="text-muted-foreground mt-2">{t("cart.discover")}</p>
         <Button
           asChild
           className="mt-6 rounded-full h-12 px-7 bg-navy text-navy-foreground hover:bg-gold hover:text-gold-foreground"
@@ -147,9 +145,7 @@ function CartPage() {
           >
             <Link to="/checkout">{t("cart.proceed")}</Link>
           </Button>
-          <p className="text-[11px] text-center text-muted-foreground">
-            {t("cart.securePayment")}
-          </p>
+          <p className="text-[11px] text-center text-muted-foreground">{t("cart.securePayment")}</p>
         </aside>
       </div>
     </div>

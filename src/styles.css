@@ -67,8 +67,8 @@
   --color-gold-900: #61441d;
 
   /* Card shadow tokens, ported from j-store.zip */
-  --shadow-card: 0 1px 3px rgba(15,15,15,0.08), 0 1px 2px rgba(15,15,15,0.04);
-  --shadow-card-hover: 0 10px 30px -8px rgba(15,15,15,0.18);
+  --shadow-card: 0 1px 3px rgba(15, 15, 15, 0.08), 0 1px 2px rgba(15, 15, 15, 0.04);
+  --shadow-card-hover: 0 10px 30px -8px rgba(15, 15, 15, 0.18);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -81,16 +81,30 @@
 
 /* Keyframes backing the --animate-* utilities above, ported from j-store.zip */
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes slide-in-right {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 @keyframes scale-in {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 :root {
@@ -99,10 +113,10 @@
   /* Brand — Kente gold on a warm ivory ground. */
   --navy: oklch(0.753 0.141 84);
   --navy-foreground: oklch(0.251 0 0);
-  --gold: oklch(0.753 0.141 84);         /* #D9A62E — Kente gold */
+  --gold: oklch(0.753 0.141 84); /* #D9A62E — Kente gold */
   --gold-foreground: oklch(0.251 0 0);
 
-  --background: oklch(0.964 0.015 90);   /* #F7F3E8 ivory */
+  --background: oklch(0.964 0.015 90); /* #F7F3E8 ivory */
   --foreground: oklch(0.251 0 0);
 
   --card: oklch(1 0 0);
@@ -184,8 +198,11 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html, body {
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
     height: 100%;
     width: 100%;
   }
@@ -196,7 +213,10 @@
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, .font-display {
+  h1,
+  h2,
+  h3,
+  .font-display {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
@@ -209,9 +229,21 @@
   color: transparent;
 }
 
-@utility bg-gradient-gold { background: var(--gradient-gold); }
-@utility bg-gradient-navy { background: var(--gradient-navy); }
-@utility shadow-elegant { box-shadow: var(--shadow-elegant); }
-@utility shadow-gold { box-shadow: var(--shadow-gold); }
-@utility shadow-card { box-shadow: var(--shadow-card); }
-@utility shadow-card-hover { box-shadow: var(--shadow-card-hover); }
+@utility bg-gradient-gold {
+  background: var(--gradient-gold);
+}
+@utility bg-gradient-navy {
+  background: var(--gradient-navy);
+}
+@utility shadow-elegant {
+  box-shadow: var(--shadow-elegant);
+}
+@utility shadow-gold {
+  box-shadow: var(--shadow-gold);
+}
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+@utility shadow-card-hover {
+  box-shadow: var(--shadow-card-hover);
+}

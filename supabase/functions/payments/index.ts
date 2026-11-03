@@ -439,7 +439,9 @@ async function initiate(user: any, body: any) {
   if (group.payment_status !== "pending") return { error: "This order is already paid." };
   const expectedProvider = group.payment_method === "mtn_momo" ? "mtn" : "orange";
   if (provider !== expectedProvider)
-    return { error: `This order was created for ${expectedProvider === "mtn" ? "MTN MoMo" : "Orange Money"}.` };
+    return {
+      error: `This order was created for ${expectedProvider === "mtn" ? "MTN MoMo" : "Orange Money"}.`,
+    };
 
   // The charged amount ALWAYS comes from the database, never from the browser.
   const amount = Math.round(Number(group.total));

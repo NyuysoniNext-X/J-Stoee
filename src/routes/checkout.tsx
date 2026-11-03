@@ -12,7 +12,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import useCartDetailed, { useCart, useCartSubtotal } from "@/lib/store";
-import { formatXAF } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -109,7 +109,8 @@ function CheckoutPage() {
   const [city, setCity] = useState("Douala");
   const [zoneIdx, setZoneIdx] = useState(0);
   const [momoProvider, setMomoProvider] = useState<MomoProvider>("mtn");
-  const [transactionRef, setTransactionRef] = useState("");
+  const [paymentPhone, setPaymentPhone] = useState("");
+  const [paymentAmount, setPaymentAmount] = useState("");
   const [placing, setPlacing] = useState(false);
 
   const cityZones = getCity(city);
@@ -119,7 +120,8 @@ function CheckoutPage() {
   const selectedMomo = PLATFORM_MOMO[momoProvider];
 
   const baseOk = fullName.trim() && phone.trim() && address.trim() && items.length > 0;
-  const canSubmit = Boolean(baseOk && transactionRef.trim());
+  const paymentOk = paymentPhone.trim() && paymentAmount.trim() && Number(paymentAmount) > 0;
+  const canSubmit = Boolean(baseOk && paymentOk);
 
   async function placeOrder() {
     if (!canSubmit) return;
@@ -142,8 +144,9 @@ function CheckoutPage() {
           delivery_fee: shipping,
         },
         p_payment_method: momoProvider === "mtn" ? "mtn_momo" : "orange_money",
-        p_transaction_ref: transactionRef.trim(),
-        p_flow: "manual",
+        p_payment_phone: paymentPhone.trim(),
+        p_payment_amount: Number(paymentAmount),
+        p_flow: "pickup",
       });
       if (error) throw error;
       if (!data) throw new Error(t("checkout.orderNotCreated"));
@@ -348,9 +351,7 @@ function CheckoutPage() {
                       key={p.id}
                       onClick={() => setMomoProvider(p.id)}
                       className={`border-2 rounded-xl p-4 text-left font-semibold text-sm transition-colors ${
-                        momoProvider === p.id
-                          ? p.color
-                          : "border-border hover:border-gold/40"
+                        momoProvider === p.id ? p.color : "border-border hover:border-gold/40"
                       }`}
                     >
                       <Phone className="h-5 w-5 mb-2 text-gold" />
@@ -366,70 +367,48 @@ function CheckoutPage() {
               </div>
 
               <>
-                {/* How-to card */}
+                {/* Payment details input */}
                 <div className="rounded-2xl border border-border bg-muted/30 p-5 space-y-4">
                   <p className="text-sm font-semibold">
-                    {t("checkout.howToPay", { provider: selectedMomo.label })}
+                    {t("checkout.pickupPaymentDetails")}
                   </p>
-                  <ol className="text-sm space-y-3 text-muted-foreground list-none">
-                    <li className="flex gap-3">
-                      <span className="h-6 w-6 rounded-full bg-gold/20 text-gold text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                        1
-                      </span>
-                      {t("checkout.openProvider", { provider: selectedMomo.label })}
-                    </li>
-                    <li className="flex gap-3">
-                      <span className="h-6 w-6 rounded-full bg-gold/20 text-gold text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                        2
-                      </span>
-                      <span>
-                        {t("checkout.transferAmount", { amount: formatXAF(total) })}{" "}
-                        <span className="flex items-center gap-2 mt-1">
-                          <span className="font-mono text-base font-bold text-foreground">
-                            {selectedMomo.number}
-                          </span>
-                          <button
-                            onClick={copyNumber}
-                            className="text-gold hover:text-gold/70 transition-colors"
-                            aria-label={t("checkout.copyNumber")}
-                          >
-                            <Copy className="h-4 w-4" />
-                          </button>
-                        </span>
-                        <span className="text-xs text-muted-foreground block mt-0.5">
-                          {t("checkout.beneficiary")}
-                        </span>
-                      </span>
-                    </li>
-                    <li className="flex gap-3">
-                      <span className="h-6 w-6 rounded-full bg-gold/20 text-gold text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                        3
-                      </span>
-                      {t("checkout.transactionRefInstruction")}
-                    </li>
-                  </ol>
-
-                  {/* Transaction ref input */}
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">
-                      {t("checkout.transactionReference")} <span className="text-gold">*</span>
-                    </label>
-                    <Input
-                      placeholder="e.g. TXN2026091600123456"
-                      value={transactionRef}
-                      onChange={(e) => setTransactionRef(e.target.value)}
-                      className="font-mono"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      {t("checkout.referenceSms", { provider: selectedMomo.label })}
-                    </p>
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-medium">
+                        {t("checkout.paymentPhone")} <span className="text-gold">*</span>
+                      </label>
+                      <Input
+                        placeholder="6XX XXX XXX"
+                        value={paymentPhone}
+                        onChange={(e) => setPaymentPhone(e.target.value)}
+                        className="font-mono"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {t("checkout.paymentPhoneHint")}
+                      </p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-medium">
+                        {t("checkout.paymentAmount")} <span className="text-gold">*</span>
+                      </label>
+                      <Input
+                        type="number"
+                        placeholder={formatXAF(total)}
+                        value={paymentAmount}
+                        onChange={(e) => setPaymentAmount(e.target.value)}
+                        className="font-mono"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {t("checkout.paymentAmountHint", { total: formatXAF(total) })}
+                      </p>
+                    </div>
                   </div>
                 </div>
 
                 {/* Verification notice */}
                 <div className="flex items-start gap-3 rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-sm text-amber-700 dark:text-amber-400">
                   <Clock className="h-4 w-4 mt-0.5 shrink-0" />
-                  <p>{t("checkout.verificationTime")}</p>
+                  <p>{t("checkout.pickupLinkNotice")}</p>
                 </div>
               </>
 

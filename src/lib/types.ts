@@ -6,21 +6,11 @@ export type Role = "customer" | "seller" | "admin" | "super_admin" | "delivery" 
 
 /** Category slugs that map to the CATEGORIES array in mock-data.ts */
 export type CategorySlug =
-  | "fashion"
-  | "electronics"
-  | "school"
-  | "home"
-  | "beauty"
-  | "sports"
-  | "accessories";
+  "fashion" | "electronics" | "school" | "home" | "beauty" | "sports" | "accessories";
 
 /** Delivery-specific order status values */
 export type DeliveryStatus =
-  | "unassigned"
-  | "assigned"
-  | "picked_up"
-  | "out_for_delivery"
-  | "delivered";
+  "unassigned" | "assigned" | "picked_up" | "out_for_delivery" | "delivered";
 
 /** Address used at checkout */
 export type ShippingAddress = {

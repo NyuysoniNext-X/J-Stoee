@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/lib/store";
 import { useProducts } from "@/lib/queries";
-import { formatXAF, type Product } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
+import type { Product } from "@/lib/services/products";
 import { useI18n } from "@/lib/i18n";
 
 export function CartSheet({ trigger }: { trigger: ReactNode }) {

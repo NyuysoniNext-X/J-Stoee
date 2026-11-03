@@ -42,12 +42,12 @@ const dict: Dict = {
   "nav.lightMode": { en: "Light mode", fr: "Mode clair" },
   "nav.darkMode": { en: "Dark mode", fr: "Mode sombre" },
   "delivery.freeOver": {
-    en: "Free delivery on orders over 50 000 FCFA in Douala · Yaoundé",
-    fr: "Livraison gratuite dès 50 000 FCFA à Douala · Yaoundé",
+    en: "Delivery in Douala · Yaoundé . Buea . Bamenda",
+    fr: "Livraison à Douala · Yaoundé . Buea . Bamenda",
   },
   "hero.eyebrow": {
-    en: "Made in Africa · Shipped from Douala",
-    fr: "Fait en Afrique · Expédié de Douala",
+    en: "Made in Cameroon · Shipped from Douala",
+    fr: "Fait en Cameroun · Expédié de Douala",
   },
   "hero.title": {
     en: "Your next trusted purchase, delivered.",
@@ -290,6 +290,34 @@ const dict: Dict = {
     en: "After submitting, our team will verify your transaction within 3 hours. You'll receive a notification when your order is confirmed.",
     fr: "Après l'envoi, notre équipe vérifiera votre transaction sous 3 heures. Vous recevrez une notification lorsque votre commande sera confirmée.",
   },
+  "checkout.pickupPaymentInstruction": {
+    en: "Wait for the admin to send you a Pickup payment link. Complete payment using the link provided.",
+    fr: "Attendez que l'administrateur vous envoie un lien de paiement Pickup. Effectuez le paiement via le lien fourni.",
+  },
+  "checkout.pickupLinkNotice": {
+    en: "After placing your order, an admin will generate a Pickup payment link and send it to you. You'll receive a notification when the link is available.",
+    fr: "Après avoir passé votre commande, un administrateur générera un lien de paiement Pickup et vous l'enverra. Vous recevrez une notification lorsque le lien sera disponible.",
+  },
+  "checkout.pickupPaymentDetails": {
+    en: "Payment details for Pickup request",
+    fr: "Détails de paiement pour la demande Pickup",
+  },
+  "checkout.paymentPhone": {
+    en: "Phone number for payment request",
+    fr: "Numéro de téléphone pour la demande de paiement",
+  },
+  "checkout.paymentPhoneHint": {
+    en: "Enter the phone number where you want to receive the Pickup payment request",
+    fr: "Entrez le numéro de téléphone où vous souhaitez recevoir la demande de paiement Pickup",
+  },
+  "checkout.paymentAmount": {
+    en: "Payment amount",
+    fr: "Montant du paiement",
+  },
+  "checkout.paymentAmountHint": {
+    en: "Enter the amount you want to pay (order total: {{total}})",
+    fr: "Entrez le montant que vous souhaitez payer (total de la commande : {{total}})",
+  },
   "checkout.loginToOrder": {
     en: "Please sign in to place an order.",
     fr: "Veuillez vous connecter pour passer commande.",
@@ -467,6 +495,23 @@ const dict: Dict = {
   },
   "order.track": { en: "Track order", fr: "Suivre la commande" },
   "order.continueShopping": { en: "Continue shopping", fr: "Continuer vos achats" },
+  "order.awaitingPaymentLink": {
+    en: "Order placed — awaiting payment link",
+    fr: "Commande passée — en attente du lien de paiement",
+  },
+  "order.awaitingPaymentLinkMessage": {
+    en: "Your order {{orderId}} has been received. An admin will send you a Pickup payment link shortly.",
+    fr: "Votre commande {{orderId}} a été reçue. Un administrateur vous enverra un lien de paiement Pickup sous peu.",
+  },
+  "order.awaitingLink": { en: "Awaiting payment link", fr: "En attente du lien de paiement" },
+  "order.linkSent": { en: "Payment link sent", fr: "Lien de paiement envoyé" },
+  "order.paymentLink": { en: "Payment link", fr: "Lien de paiement" },
+  "order.payNow": { en: "Pay now →", fr: "Payer maintenant →" },
+  "order.pickupNoticeTitle": { en: "Payment link coming soon", fr: "Lien de paiement imminent" },
+  "order.pickupNoticeMessage": {
+    en: "An admin is generating your Pickup payment link. You'll receive a notification when it's ready. Check your email or app notifications.",
+    fr: "Un administrateur génère votre lien de paiement Pickup. Vous recevrez une notification lorsqu'il sera prêt. Vérifiez votre e-mail ou les notifications de l'application.",
+  },
   "profile.myAccount": { en: "My account", fr: "Mon compte" },
   "profile.yourProfile": { en: "Your profile", fr: "Votre profil" },
   "profile.noRoles": { en: "No roles assigned", fr: "Aucun rôle attribué" },

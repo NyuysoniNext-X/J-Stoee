@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { Package, TrendingUp, Wallet, Plus, ListChecks } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { formatXAF } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/_seller/seller/dashboard")({

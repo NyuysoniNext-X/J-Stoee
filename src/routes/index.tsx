@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { buildBoostMap, fetchActiveBoosts, fetchBestSellerIds, fetchProducts } from "@/lib/queries";
 import { BOOST_TIER_ORDER } from "@/lib/types";
-import type { Product } from "@/lib/mock-data";
+import type { Product } from "@/lib/services/products";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
@@ -284,9 +284,7 @@ function Home() {
       <section className="mx-auto max-w-4xl px-6 py-16">
         <div className="rounded-3xl border border-border bg-card p-10 text-center">
           <h3 className="font-display text-3xl font-bold">{t("home.discountTitle")}</h3>
-          <p className="text-muted-foreground mt-2">
-            {t("home.newsletterIntro")}
-          </p>
+          <p className="text-muted-foreground mt-2">{t("home.newsletterIntro")}</p>
           <form
             onSubmit={(e) => e.preventDefault()}
             className="mt-6 flex flex-col sm:flex-row gap-3 max-w-md mx-auto"

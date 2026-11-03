@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatXAF } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/_seller/seller/products")({
   component: SellerProducts,

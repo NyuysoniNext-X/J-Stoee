@@ -52,7 +52,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/80 border-b border-border">
       <div className="hidden md:flex bg-navy text-navy-foreground text-xs">
-        <div className="mx-auto max-w-[1536px] w-full px-6 h-9 flex items-center justify-between">
+        <div className="mx-auto max-w-384 w-full px-6 h-9 flex items-center justify-between">
           <span>{t("delivery.freeOver")}</span>
           <div className="flex items-center gap-4">
             <Link to="/seller/register" className="hover:text-gold transition-colors">
@@ -222,10 +222,10 @@ export function Navbar() {
           )}
         </div>
       </div>
-      
-    {showCategoryBar && (
+
+      {showCategoryBar && (
         <nav className="hidden md:block border-t border-border">
-          <div className="w-full px-6 h-11 flex items-center justify-between gap-4 text-sm overflow-x-auto whitespace-nowrap"> 
+          <div className="w-full px-6 h-11 flex items-center justify-between gap-4 text-sm overflow-x-auto whitespace-nowrap">
             <Link to="/shop" className="font-medium hover:text-gold transition-colors">
               {t("common.all")}
             </Link>

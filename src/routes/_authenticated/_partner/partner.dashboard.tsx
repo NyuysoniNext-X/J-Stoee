@@ -6,7 +6,7 @@ import { Wallet, Users, Link2, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { partnersService } from "@/lib/services";
-import { formatXAF } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/_partner/partner/dashboard")({
   component: PartnerDashboard,

@@ -72,9 +72,7 @@ function SignupPage() {
               <h2 className="font-display text-2xl font-bold leading-snug">
                 {t("auth.createYourAccount")}
               </h2>
-              <p className="text-sm text-white/60 mt-2">
-                {t("auth.signUpIntro")}
-              </p>
+              <p className="text-sm text-white/60 mt-2">{t("auth.signUpIntro")}</p>
             </div>
             <ul className="mt-8 space-y-3">
               {FEATURES.map(({ icon: Icon, key }) => (
@@ -197,13 +195,15 @@ function SignupPage() {
               disabled={loading || googleLoading}
               className="w-full rounded-xl h-11 bg-gold text-gold-foreground hover:bg-gold/90 font-semibold"
             >
-              {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : t("auth.createAccount")}
+              {loading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                t("auth.createAccount")
+              )}
             </Button>
           </form>
 
-          <p className="text-xs text-center mt-4 text-muted-foreground">
-            {t("auth.termsNotice")}
-          </p>
+          <p className="text-xs text-center mt-4 text-muted-foreground">{t("auth.termsNotice")}</p>
         </div>
       </div>
     </div>

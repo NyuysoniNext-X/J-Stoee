@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatXAF } from "@/lib/mock-data";
+import { formatXAF } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/_admin/admin/withdrawals")({
   component: AdminWithdrawals,
