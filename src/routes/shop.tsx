@@ -2,12 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "@/components/shop/ProductCard";
-import {
-  fetchCategories,
+import { fetchCategories,
   fetchProducts,
   useCategories,
   fetchActiveBoosts,
   buildBoostMap,
+  type CategoryItem,
 } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { BOOST_TIER_ORDER, type SellerBoostTier } from "@/lib/types";
@@ -63,7 +63,7 @@ function ShopPage() {
 
   const filtered = useMemo(() => {
     // Enrich products with boost tier (mock products have no seller_id, so default to 'normal')
-    let list: ProductWithBoost[] = products.map((p) => ({
+    let list: ProductWithBoost[] = products.map((p: Product) => ({
       ...p,
       boostTier: (boostMap.get(p.id) ?? "normal") as SellerBoostTier,
     }));
@@ -80,7 +80,7 @@ function ShopPage() {
     }
     if (search.category) {
       const wanted =
-        CATEGORIES.find((c) => c.slug === search.category)?.name.toLowerCase() ?? search.category;
+        CATEGORIES.find((c: CategoryItem) => c.slug === search.category)?.name.toLowerCase() ?? search.category;
       list = list.filter((p) => p.category.toLowerCase() === wanted);
     }
     list = list.filter((p) => p.price <= maxPrice);
@@ -115,7 +115,7 @@ function ShopPage() {
           >
             {t("common.all")}
           </button>
-          {CATEGORIES.map((c) => (
+          {CATEGORIES.map((c: CategoryItem) => (
             <button
               key={c.slug}
               onClick={() => nav({ search: (s: Search) => ({ ...s, category: c.slug }) })}

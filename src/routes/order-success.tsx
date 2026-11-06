@@ -60,7 +60,7 @@ function SuccessPage() {
         .eq("group_number", orderId)
         .single();
       if (error) throw error;
-      return data as { payment_link: string | null; payment_status: string } | null;
+      return data as unknown as { payment_link: string | null; payment_status: string } | null;
     },
     enabled: !!orderId,
   });
@@ -121,7 +121,7 @@ function SuccessPage() {
             label={t("order.paymentLink")}
             value={
               <a
-                href={orderGroup.payment_link}
+                href={orderGroup.payment_link ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gold hover:underline flex items-center gap-1"
@@ -249,7 +249,7 @@ function SuccessPage() {
   );
 }
 
-function Row({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+function Row({ label, value, highlight }: { label: string; value: React.ReactNode; highlight?: boolean }) {
   return (
     <div className="flex items-center justify-between border-b border-border pb-2 last:border-0 last:pb-0">
       <span className="text-muted-foreground">{label}</span>

@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 
-type Product = Tables<"products">;
+type ProductRow = Tables<"products">;
 type ProductVariant = Tables<"product_variants">;
 type ProductImage = Tables<"product_images">;
 
@@ -26,7 +26,7 @@ export type StorefrontProduct = {
 
 export type Product = StorefrontProduct;
 
-type ProductJoinRow = Product & {
+type ProductJoinRow = ProductRow & {
   categories: { name: string } | null;
   seller_stores: { store_name: string } | null;
   product_images: Pick<ProductImage, "url" | "position">[];
@@ -105,7 +105,7 @@ export const productsService = {
       .eq("store_id", storeId)
       .order("created_at", { ascending: false });
     if (error) throw error;
-    return data as Product[];
+    return data as ProductRow[];
   },
 
   async getById(productId: string) {
@@ -115,7 +115,7 @@ export const productsService = {
       .eq("id", productId)
       .maybeSingle();
     if (error) throw error;
-    return data as Product | null;
+    return data as ProductRow | null;
   },
 
   /**
@@ -135,7 +135,7 @@ export const productsService = {
     });
     if (variantErr) throw variantErr;
 
-    return data as Product;
+    return data as ProductRow;
   },
 
   /** Moves a draft/rejected product into the admin approval queue. */

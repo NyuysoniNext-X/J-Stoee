@@ -68,15 +68,15 @@ function Home() {
   // Featured = products from sellers with an active boost, highest tier first
   // (sponsored → top seller → featured). Hidden when nobody is boosted.
   const boostMap = buildBoostMap(boosts);
-  const featured = PRODUCTS.filter((p) => boostMap.has(p.id))
-    .sort((a, b) => BOOST_TIER_ORDER[boostMap.get(a.id)!] - BOOST_TIER_ORDER[boostMap.get(b.id)!])
+  const featured = PRODUCTS.filter((p: Product) => boostMap.has(p.id))
+    .sort((a: Product, b: Product) => BOOST_TIER_ORDER[boostMap.get(a.id)!] - BOOST_TIER_ORDER[boostMap.get(b.id)!])
     .slice(0, 8);
   const newArrivals = PRODUCTS.slice(0, 8);
   // Best sellers = real units sold (server-side), in sold order. Hidden until
   // at least 4 products have sales, rather than showing a fake/empty list.
   const bestSellers = bestSellerIds
-    .map((id) => PRODUCTS.find((p) => p.id === id))
-    .filter((p): p is Product => Boolean(p));
+    .map((id: string) => PRODUCTS.find((p: Product) => p.id === id))
+    .filter((p: Product | undefined): p is Product => Boolean(p));
 
   return (
     <div>

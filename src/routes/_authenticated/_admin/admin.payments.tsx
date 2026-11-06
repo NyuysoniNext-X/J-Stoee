@@ -163,7 +163,8 @@ function AdminPayments() {
   const rejectPickupPayment = useMutation({
     mutationFn: async ({ groupId, reason }: { groupId: string; reason: string }) => {
       // Cancel the order group - this will restore inventory
-      const { error } = await supabase.rpc("restore_order_group_inventory", {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase as any).rpc("restore_order_group_inventory", {
         p_group: groupId,
       });
       if (error) throw error;
@@ -193,7 +194,7 @@ function AdminPayments() {
         .single();
       if (group) {
         await supabase.from("notifications").insert({
-          user_id: group.buyer_id,
+          user_id: group.buyer_id as string,
           title: "Payment not completed",
           body: `Payment for order ${group.group_number} was not completed. The order has been cancelled and reserved stock released.`,
         });
@@ -340,7 +341,8 @@ function AdminPayments() {
 
   const updatePaymentLink = useMutation({
     mutationFn: async ({ groupId, link }: { groupId: string; link: string }) => {
-      const { error } = await supabase.rpc("update_order_payment_link", {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase as any).rpc("update_order_payment_link", {
         p_group: groupId,
         p_payment_link: link,
       });
