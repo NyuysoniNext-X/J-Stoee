@@ -12,6 +12,7 @@ import {
   ClipboardList,
   Wallet,
   ArrowDownToLine,
+  Truck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -110,6 +111,28 @@ function AdminDashboard() {
         .from("products")
         .select("*", { count: "exact", head: true })
         .eq("status", "pending_approval");
+      return count ?? 0;
+    },
+  });
+
+  const { data: pendingDeliveryApps = 0 } = useQuery({
+    queryKey: ["admin-pending-delivery-apps"],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("delivery_applications")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "pending");
+      return count ?? 0;
+    },
+  });
+
+  const { data: unassignedDeliveries = 0 } = useQuery({
+    queryKey: ["admin-unassigned-deliveries"],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("deliveries")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "unassigned");
       return count ?? 0;
     },
   });
@@ -275,6 +298,56 @@ function AdminDashboard() {
           </p>
           <p className="text-xs text-muted-foreground mt-1">
             {t("roles.manage_users_roles_detail")}
+          </p>
+        </Link>
+        <Link
+          to="/admin/delivery-payouts"
+          className="bg-card border border-border rounded-2xl p-5 hover:border-gold/40 transition-colors group"
+        >
+          <div className="flex items-start justify-between">
+            <Truck className="h-5 w-5 text-gold mb-3" />
+          </div>
+          <p className="font-display font-semibold group-hover:text-gold transition-colors">
+            Delivery Payouts
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            View earnings and record MoMo payouts for delivery agents
+          </p>
+        </Link>
+        <Link
+          to="/admin/deliveries"
+          className="bg-card border border-border rounded-2xl p-5 hover:border-gold/40 transition-colors group"
+        >
+          <div className="flex items-start justify-between">
+            <Truck className="h-5 w-5 text-gold mb-3" />
+            {(pendingDeliveryApps > 0 || unassignedDeliveries > 0) && (
+              <Badge className="bg-amber-500 text-white text-xs">
+                {pendingDeliveryApps + unassignedDeliveries}
+              </Badge>
+            )}
+          </div>
+          <p className="font-display font-semibold group-hover:text-gold transition-colors">
+            Delivery Management
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Assign couriers, track orders, review delivery applications
+          </p>
+        </Link>
+        <Link
+          to="/admin/orders"
+          className="bg-card border border-border rounded-2xl p-5 hover:border-gold/40 transition-colors group"
+        >
+          <div className="flex items-start justify-between">
+            <ShoppingBag className="h-5 w-5 text-gold mb-3" />
+            {orderCount > 0 && (
+              <Badge className="bg-blue-500 text-white text-xs">{orderCount}</Badge>
+            )}
+          </div>
+          <p className="font-display font-semibold group-hover:text-gold transition-colors">
+            Orders
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            View all orders with buyer, seller, and status details
           </p>
         </Link>
       </div>
