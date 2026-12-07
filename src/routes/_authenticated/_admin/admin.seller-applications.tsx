@@ -36,6 +36,7 @@ type Application = {
   business_type: string | null;
   tax_id: string | null;
   id_document_url: string | null;
+  id_document_back_url: string | null;
   business_registration_url: string | null;
   status: string;
   rejection_reason: string | null;
@@ -319,54 +320,103 @@ function AdminSellerApplications() {
                 {/* Expanded detail */}
                 {isOpen && (
                   <div className="border-t border-border p-5 space-y-6">
-                    {/* Application fields */}
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                      <Detail label={t("roles.business_name")} value={app.store_name} />
-                      <Detail label={t("roles.business_type")} value={app.business_type} />
-                      <Detail label={t("roles.owner")} value={app.owner_name} />
-                      <Detail label={t("roles.phone")} value={app.phone} />
-                      <Detail label={t("roles.email")} value={app.email} />
-                      <Detail label={t("roles.city")} value={app.city} />
-                      <Detail label={t("roles.tax_id")} value={app.tax_id} />
-                      <Detail label={t("roles.user_id")} value={app.user_id} mono />
-                      {app.rejection_reason && (
-                        <Detail
-                          label={t("roles.rejection_reason")}
-                          value={app.rejection_reason}
-                          className="sm:col-span-2 lg:col-span-3 text-destructive"
-                        />
-                      )}
+                    {/* Header - Owner name */}
+                    <div>
+                      <h2 className="text-2xl font-bold">{app.owner_name}</h2>
                     </div>
 
-                    {/* Documents */}
-                    <div className="flex flex-wrap gap-3">
-                      {idUrl && (
-                        <a
-                          href={idUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-border text-sm hover:border-gold/60 transition-colors"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" /> {t("roles.id_document")}
-                        </a>
-                      )}
-                      {bizUrl && (
-                        <a
-                          href={bizUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-border text-sm hover:border-gold/60 transition-colors"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />{" "}
-                          {t("roles.business_registration")}
-                        </a>
-                      )}
+                    {/* Contact & Identity section */}
+                    <div className="space-y-3">
+                      <Detail label="PHONE" value={app.phone} />
+                      <Detail label="EMAIL" value={app.email} />
+                      <Detail label="CITY" value={app.city} />
+                      <Detail label="TAX ID" value={app.tax_id} />
+                      <Detail label="USER ID" value={app.user_id} mono />
+                    </div>
+
+                    {/* ID Document & Business Registration section */}
+                    <div className="space-y-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        ID DOCUMENT & BUSINESS REGISTRATION
+                      </p>
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        {/* ID Front */}
+                        <div className="space-y-2">
+                          <p className="text-xs uppercase tracking-wide text-muted-foreground font-medium">
+                            ID (FRONT)
+                          </p>
+                          {idUrl ? (
+                            <a
+                              href={idUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block border border-border rounded-xl overflow-hidden hover:border-gold/60 transition-colors"
+                            >
+                              <img
+                                src={idUrl}
+                                alt="ID Document Front"
+                                className="w-full h-auto max-h-[300px] object-contain bg-muted"
+                              />
+                            </a>
+                          ) : (
+                            <div className="border border-dashed border-border rounded-xl p-8 text-center text-sm text-muted-foreground">
+                              No document uploaded
+                            </div>
+                          )}
+                        </div>
+
+                        {/* ID Back */}
+                        <div className="space-y-2">
+                          <p className="text-xs uppercase tracking-wide text-muted-foreground font-medium">
+                            ID (BACK)
+                          </p>
+                          {docUrl(app.id_document_back_url) ? (
+                            <a
+                              href={docUrl(app.id_document_back_url)!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block border border-border rounded-xl overflow-hidden hover:border-gold/60 transition-colors"
+                            >
+                              <img
+                                src={docUrl(app.id_document_back_url)!}
+                                alt="ID Document Back"
+                                className="w-full h-auto max-h-[300px] object-contain bg-muted"
+                              />
+                            </a>
+                          ) : (
+                            <div className="border border-dashed border-border rounded-xl p-8 text-center text-sm text-muted-foreground">
+                              {app.id_document_url ? "Only front uploaded" : "No back document uploaded"}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Business Registration */}
+                        {bizUrl && (
+                          <div className="space-y-2 sm:col-span-2">
+                            <p className="text-xs uppercase tracking-wide text-muted-foreground font-medium">
+                              BUSINESS REGISTRATION
+                            </p>
+                            <a
+                              href={bizUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block border border-border rounded-xl overflow-hidden hover:border-gold/60 transition-colors"
+                            >
+                              <img
+                                src={bizUrl}
+                                alt="Business Registration"
+                                className="w-full h-auto max-h-[300px] object-contain bg-muted"
+                              />
+                            </a>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     {/* Internal notes */}
                     <div className="space-y-3">
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        {t("roles.internal_notes")}
+                        INTERNAL NOTES
                       </p>
                       {appNotes.length > 0 ? (
                         <ul className="space-y-2">
@@ -380,7 +430,7 @@ function AdminSellerApplications() {
                           ))}
                         </ul>
                       ) : (
-                        <p className="text-sm text-muted-foreground">{t("roles.no_notes_yet")}</p>
+                        <p className="text-sm text-muted-foreground">No notes yet</p>
                       )}
                       <div className="flex gap-2">
                         <Textarea
@@ -401,6 +451,13 @@ function AdminSellerApplications() {
                         </Button>
                       </div>
                     </div>
+
+                    {/* Reviewed timestamp */}
+                    {app.reviewed_at && (
+                      <p className="text-sm text-muted-foreground">
+                        Reviewed {new Date(app.reviewed_at).toLocaleString()}
+                      </p>
+                    )}
 
                     {/* Actions */}
                     {app.status === "pending" || app.status === "info_requested" ? (
@@ -459,12 +516,7 @@ function AdminSellerApplications() {
                           </Button>
                         </div>
                       </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground pt-2 border-t border-border">
-                        {t("roles.reviewed")}{" "}
-                        {app.reviewed_at ? new Date(app.reviewed_at).toLocaleString() : ""}
-                      </p>
-                    )}
+                    ) : null}
                   </div>
                 )}
               </div>
