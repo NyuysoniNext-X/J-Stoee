@@ -2070,6 +2070,7 @@ create table if not exists public.platform_reviews (
   reviewer_id uuid        not null references auth.users(id) on delete cascade,
   rating      smallint    not null check (rating >= 1 and rating <= 5),
   comment     text        not null,
+  reviewer_name text,
   is_visible  boolean     not null default true,
   created_at  timestamptz not null default now()
 );
@@ -2109,6 +2110,14 @@ create index if not exists platform_reviews_created_at_idx
 
 create index if not exists platform_reviews_reviewer_idx
   on public.platform_reviews (reviewer_id);
+
+-- Deduplicate seeded reviews: keep only the earliest row per (reviewer_id, rating, comment)
+DELETE FROM public.platform_reviews
+WHERE id NOT IN (
+  SELECT DISTINCT ON (reviewer_id, rating, comment) id
+  FROM public.platform_reviews
+  ORDER BY reviewer_id, rating, comment, created_at ASC
+);
 
 -- ─────────────────────────────────────────────────────────────
 -- FINAL
