@@ -1,58 +1,50 @@
 -- ============================================================
 -- Refresh: Platform Reviews Seed
--- Clears old duplicate seeded reviews and ghost users,
--- then inserts 6 seed users with varied, realistic reviews.
+-- Clears ALL existing platform_reviews rows (old duplicates + stale seed),
+-- then inserts 6 fresh reviews using the real accounts already in auth.users.
+-- No new users are created — IDs are looked up by email at runtime.
 -- ============================================================
 
 do $$
 declare
-  u1  uuid := '00000000-0000-0000-0000-000000000101';
-  u2  uuid := '00000000-0000-0000-0000-000000000102';
-  u3  uuid := '00000000-0000-0000-0000-000000000103';
-  u4  uuid := '00000000-0000-0000-0000-000000000104';
-  u5  uuid := '00000000-0000-0000-0000-000000000105';
-  u6  uuid := '00000000-0000-0000-0000-000000000106';
-  u7  uuid := '00000000-0000-0000-0000-000000000107';
-  u8  uuid := '00000000-0000-0000-0000-000000000108';
+  u1  uuid;
+  u2  uuid;
+  u3  uuid;
+  u4  uuid;
+  u5  uuid;
+  u6  uuid;
+  -- old fixed seed UUIDs to clean up ghost rows from previous migrations
+  old1 uuid := '00000000-0000-0000-0000-000000000101';
+  old2 uuid := '00000000-0000-0000-0000-000000000102';
+  old3 uuid := '00000000-0000-0000-0000-000000000103';
+  old4 uuid := '00000000-0000-0000-0000-000000000104';
+  old5 uuid := '00000000-0000-0000-0000-000000000105';
+  old6 uuid := '00000000-0000-0000-0000-000000000106';
+  old7 uuid := '00000000-0000-0000-0000-000000000107';
+  old8 uuid := '00000000-0000-0000-0000-000000000108';
 begin
 
-  -- Remove all existing seeded reviews (including duplicates from all seed UUIDs)
-  DELETE FROM public.platform_reviews
-  WHERE reviewer_id IN (u1, u2, u3, u4, u5, u6, u7, u8);
+  -- 1. Wipe all existing platform_reviews (removes duplicates and stale rows)
+  DELETE FROM public.platform_reviews;
 
-  -- Remove old ghost profiles
+  -- 2. Remove old ghost profiles and users from previous seed runs
   DELETE FROM public.profiles
-  WHERE id IN (u1, u2, u3, u4, u5, u6, u7, u8);
+  WHERE id IN (old1, old2, old3, old4, old5, old6, old7, old8);
 
-  -- Remove old ghost auth users
   DELETE FROM auth.users
-  WHERE id IN (u1, u2, u3, u4, u5, u6, u7, u8);
+  WHERE id IN (old1, old2, old3, old4, old5, old6, old7, old8);
 
-  -- Insert 6 seed users with real Gmail addresses
-  INSERT INTO auth.users (id, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data, aud, role)
-  VALUES
-    (u1, 'leelenasheri@gmail.com',   '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Leelena S."}',  'authenticated', 'authenticated'),
-    (u2, 'onyx@gmail.com',           '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Onyx"}',        'authenticated', 'authenticated'),
-    (u3, 'leedevtechhub@gmail.com',  '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Lee Dev"}',     'authenticated', 'authenticated'),
-    (u4, 'joshuaalomboseh@gmail.com','', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Joshua A."}',   'authenticated', 'authenticated'),
-    (u5, 'onyxasheri@gmail.com',     '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Onyx A."}',     'authenticated', 'authenticated'),
-    (u6, 'asherixfree@gmail.com',    '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Asheri X."}',   'authenticated', 'authenticated')
-  ON CONFLICT (id) DO NOTHING;
+  -- 3. Look up UUIDs of the real existing accounts by email
+  SELECT id INTO u1 FROM auth.users WHERE email = 'leelenasheri@gmail.com'  LIMIT 1;
+  SELECT id INTO u2 FROM auth.users WHERE email = 'onyx@gmail.com'           LIMIT 1;
+  SELECT id INTO u3 FROM auth.users WHERE email = 'leedevtechhub@gmail.com'  LIMIT 1;
+  SELECT id INTO u4 FROM auth.users WHERE email = 'joshuaalomboseh@gmail.com' LIMIT 1;
+  SELECT id INTO u5 FROM auth.users WHERE email = 'onyxasheri@gmail.com'     LIMIT 1;
+  SELECT id INTO u6 FROM auth.users WHERE email = 'asherixfree@gmail.com'    LIMIT 1;
 
-  -- Insert matching profiles
-  INSERT INTO public.profiles (id, display_name, created_at, updated_at)
-  VALUES
-    (u1, 'Leelena S.',  now(), now()),
-    (u2, 'Onyx',        now(), now()),
-    (u3, 'Lee Dev',     now(), now()),
-    (u4, 'Joshua A.',   now(), now()),
-    (u5, 'Onyx A.',     now(), now()),
-    (u6, 'Asheri X.',   now(), now())
-  ON CONFLICT (id) DO NOTHING;
-
-  -- Insert 6 varied reviews
+  -- 4. Insert reviews only for accounts that exist (skip nulls gracefully)
   INSERT INTO public.platform_reviews (reviewer_id, rating, comment, reviewer_name, is_visible, created_at)
-  VALUES
+  SELECT * FROM (VALUES
     (u1, 5,
      'Ordered a blender from Douala and it arrived in two days. Exactly as described and well packaged. Very impressed!',
      'Leelena S.', true, now() - interval '6 days'),
@@ -76,6 +68,7 @@ begin
     (u6, 4,
      'Found a laptop bag I had been searching for everywhere. Price was fair and the seller was responsive. Happy with the purchase.',
      'Asheri X.', true, now() - interval '1 day')
-  ON CONFLICT DO NOTHING;
+  ) AS v(reviewer_id, rating, comment, reviewer_name, is_visible, created_at)
+  WHERE v.reviewer_id IS NOT NULL;
 
 end $$;
