@@ -91,6 +91,7 @@ export function Navbar() {
           <Logo />
         </div>
 
+        {/* Search — visible on mobile and desktop, full width on mobile below navbar */}
         <SearchBox className="flex-1 max-w-2xl mx-auto hidden md:block" />
 
         {/* Right: icons pushed to far right on mobile */}
@@ -236,6 +237,11 @@ export function Navbar() {
         </div>
       </div>
 
+      {/* Mobile search bar — always visible below main navbar on mobile */}
+      <div className="md:hidden px-4 pb-3">
+        <SearchBox className="w-full" />
+      </div>
+
       {showCategoryBar && (
         <nav className="hidden md:block border-t border-border">
           <div className="w-full px-6 h-11 flex items-center justify-between gap-4 text-sm overflow-x-auto whitespace-nowrap">
@@ -270,7 +276,6 @@ export function Navbar() {
             </div>
             {/* Scrollable nav content */}
             <div className="flex-1 overflow-y-auto overscroll-contain px-6 pb-6">
-            <SearchBox className="mb-6" onNavigate={() => setMobileOpen(false)} />
             <div className="space-y-1">
               <Link
                 to="/shop"
@@ -375,13 +380,22 @@ export function Navbar() {
                     </>
                   )}
                   {roles.includes("super_admin") && (
-                    <Link
-                      to="/admin/seller-boosts"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-2 py-2 text-muted-foreground hover:text-foreground"
-                    >
-                      <Package className="h-4 w-4" /> {t("nav.sellerBoosts")}
-                    </Link>
+                    <>
+                      <Link
+                        to="/admin/seller-boosts"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-2 py-2 text-muted-foreground hover:text-foreground"
+                      >
+                        <Package className="h-4 w-4" /> {t("nav.sellerBoosts")}
+                      </Link>
+                      <Link
+                        to="/super-admin/dashboard"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-2 py-2 text-muted-foreground hover:text-foreground"
+                      >
+                        <Crown className="h-4 w-4" /> {t("nav.superAdmin")}
+                      </Link>
+                    </>
                   )}
                   <button
                     onClick={() => {
