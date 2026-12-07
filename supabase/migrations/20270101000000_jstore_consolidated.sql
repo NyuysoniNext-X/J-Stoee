@@ -1122,6 +1122,58 @@ create policy "Staff insert platform ledger" on public.platform_ledger for inser
 create index if not exists pl_order_group_idx on public.platform_ledger(order_group_id);
 create index if not exists pl_created_at_idx  on public.platform_ledger(created_at desc);
 
+-- ============================================================
+-- Trigger: Credit seller wallet when payment is released
+-- ============================================================
+
+-- Trigger function to credit seller wallet when platform_ledger records seller_paid
+create or replace function public.credit_seller_wallet_on_release()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare
+  v_store_id uuid;
+  v_wallet_id uuid;
+begin
+  -- Only process seller_paid entries
+  if new.entry_type <> 'seller_paid' then
+    return new;
+  end if;
+  
+  -- Get store_id from the order
+  select store_id into v_store_id from public.orders where id = new.order_id;
+  
+  if v_store_id is null then
+    raise warning 'Cannot credit wallet: order % has no store_id', new.order_id;
+    return new;
+  end if;
+  
+  -- Get the seller's wallet
+  select id into v_wallet_id from public.wallets 
+  where owner_id = v_store_id and owner_type = 'seller';
+  
+  if v_wallet_id is null then
+    raise warning 'Cannot credit wallet: no wallet found for store %', v_store_id;
+    return new;
+  end if;
+  
+  -- Credit the wallet balance
+  update public.wallets set balance = balance + new.amount where id = v_wallet_id;
+  
+  -- Record in wallet_ledger for seller's transaction history
+  insert into public.wallet_ledger(wallet_id, order_id, entry_type, amount, description)
+  values(v_wallet_id, new.order_id, 'credit', new.amount, 'Payment released for order');
+  
+  return new;
+end;
+$$;
+
+-- Create trigger on platform_ledger
+drop trigger if exists credit_seller_wallet_on_seller_paid on public.platform_ledger;
+create trigger credit_seller_wallet_on_seller_paid
+  after insert on public.platform_ledger
+  for each row
+  when (new.entry_type = 'seller_paid')
+  execute function public.credit_seller_wallet_on_release();
+
 -- ─────────────────────────────────────────────────────────────
 -- REVIEWS, DISPUTES, FRAUD, NOTIFICATIONS, SETTINGS, AUDIT
 -- ─────────────────────────────────────────────────────────────
@@ -1968,15 +2020,15 @@ returns jsonb language plpgsql stable security definer set search_path=public as
 begin
   if not public.is_staff(auth.uid()) then raise exception 'Access denied'; end if;
   return jsonb_build_object(
-    'total_gmv',coalesce((select sum(total) from public.order_groups where payment_status in ('held_in_escrow','released','confirmed')),0),
+    'total_gmv',coalesce((select sum(total) from public.order_groups where payment_status in ('held_in_escrow','released')),0),
     'pending_payments',coalesce((select sum(total) from public.order_groups where payment_status='pending'),0),
     'escrow_balance',coalesce((select sum(total) from public.order_groups where payment_status='held_in_escrow'),0),
     'total_paid_out',coalesce((select sum(amount) from public.withdrawal_requests where status='paid'),0),
     'pending_withdrawals',coalesce((select sum(amount) from public.withdrawal_requests where status in ('pending','processing')),0),
-    'revenue_this_month',coalesce((select sum(total) from public.order_groups where payment_status in ('held_in_escrow','released','confirmed') and created_at>=date_trunc('month',now())),0),
-    'revenue_last_month',coalesce((select sum(total) from public.order_groups where payment_status in ('held_in_escrow','released','confirmed') and created_at>=date_trunc('month',now())-interval '1 month' and created_at<date_trunc('month',now())),0),
-    'orders_this_month',coalesce((select count(*) from public.order_groups where created_at>=date_trunc('month',now())),0),
-    'total_confirmed_orders',coalesce((select count(*) from public.order_groups where payment_status in ('held_in_escrow','released','confirmed')),0)
+    'revenue_this_month',coalesce((select sum(total) from public.order_groups where payment_status in ('held_in_escrow','released') and created_at>=date_trunc('month',now())),0),
+    'revenue_last_month',coalesce((select sum(total) from public.order_groups where payment_status in ('held_in_escrow','released') and created_at>=date_trunc('month',now())-interval '1 month' and created_at<date_trunc('month',now())),0),
+    'orders_this_month',coalesce((select count(*) from public.order_groups where payment_status in ('held_in_escrow','released') and created_at>=date_trunc('month',now())),0),
+    'total_confirmed_orders',coalesce((select count(*) from public.order_groups where payment_status in ('held_in_escrow','released')),0)
   );
 end; $$;
 grant execute on function public.get_platform_revenue_stats() to authenticated;

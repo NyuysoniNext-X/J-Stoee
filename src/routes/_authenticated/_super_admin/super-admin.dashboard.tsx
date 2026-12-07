@@ -40,7 +40,10 @@ function SuperAdminDashboard() {
   const { data: orderCount = 0 } = useQuery({
     queryKey: ["sa-orders"],
     queryFn: async () => {
-      const { count } = await supabase.from("orders").select("*", { count: "exact", head: true });
+      const { count } = await supabase
+        .from("orders")
+        .select("*, order_groups!inner(payment_status)", { count: "exact", head: true })
+        .in("order_groups.payment_status", ["held_in_escrow", "released"]);
       return count ?? 0;
     },
   });

@@ -55,7 +55,8 @@ function AdminDashboard() {
     queryFn: async () => {
       const { count, error } = await supabase
         .from("orders")
-        .select("*", { count: "exact", head: true });
+        .select("*, order_groups!inner(payment_status)", { count: "exact", head: true })
+        .in("order_groups.payment_status", ["held_in_escrow", "released"]);
       if (error) throw error;
       return count ?? 0;
     },

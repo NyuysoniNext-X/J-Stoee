@@ -50,9 +50,10 @@ function SellerDashboard() {
       const { data, error } = await supabase
         .from("order_items")
         .select(
-          "id, product_title_snapshot, unit_price, quantity, line_total, created_at, orders!inner(store_id)",
+          "id, product_title_snapshot, unit_price, quantity, line_total, created_at, orders!inner(store_id, order_groups!inner(payment_status))",
         )
         .eq("orders.store_id", storeId)
+        .in("orders.order_groups.payment_status", ["held_in_escrow", "released"])
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
