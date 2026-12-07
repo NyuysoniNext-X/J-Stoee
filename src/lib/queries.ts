@@ -168,7 +168,7 @@ export type PlatformReview = {
   comment: string;
   is_visible: boolean;
   created_at: string;
-  profiles: { display_name: string | null } | null;
+  reviewer_name: string | null;
 };
 
 /** Visible platform reviews for the landing page (anon-readable). */
@@ -178,7 +178,7 @@ export function usePlatformReviews() {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("platform_reviews")
-        .select("*, profiles(display_name)")
+        .select("id, reviewer_id, rating, comment, is_visible, created_at, reviewer_name")
         .eq("is_visible", true)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -195,7 +195,7 @@ export function useAllPlatformReviews() {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("platform_reviews")
-        .select("*, profiles(display_name)")
+        .select("id, reviewer_id, rating, comment, is_visible, created_at, reviewer_name")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as PlatformReview[];
@@ -231,9 +231,17 @@ export function useSubmitPlatformReview() {
         throw new Error(`COOLDOWN:${h}:${m}`);
       }
 
+      // Fetch the reviewer's display name for a denormalized reviewer_name copy
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", user.id)
+        .single();
+      const reviewerName = profile?.display_name ?? null;
+
       const { error } = await (supabase as any)
         .from("platform_reviews")
-        .insert({ reviewer_id: user.id, rating, comment });
+        .insert({ reviewer_id: user.id, rating, comment, reviewer_name: reviewerName });
       if (error) throw error;
     },
     onSuccess: () => {

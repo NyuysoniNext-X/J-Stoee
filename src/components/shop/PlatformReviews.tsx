@@ -16,18 +16,14 @@ function relativeDate(iso: string): string {
   return `${Math.floor(months / 12)}y ago`;
 }
 
-function avatarInitial(review: {
-  profiles: { display_name: string | null } | null;
-}): string {
-  const name = review.profiles?.display_name;
+function avatarInitial(review: { reviewer_name: string | null }): string {
+  const name = review.reviewer_name;
   if (name) return name.charAt(0).toUpperCase();
   return "?";
 }
 
-function displayName(review: {
-  profiles: { display_name: string | null } | null;
-}): string {
-  return review.profiles?.display_name ?? "Anonymous";
+function displayName(review: { reviewer_name: string | null }): string {
+  return review.reviewer_name ?? "Anonymous";
 }
 
 export function PlatformReviews() {

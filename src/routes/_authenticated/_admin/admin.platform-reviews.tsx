@@ -106,10 +106,7 @@ function AdminPlatformReviews() {
               </thead>
               <tbody className="divide-y divide-border">
                 {reviews.map((r) => {
-                  const name =
-                    r.profiles?.display_name ??
-                    r.profiles?.email?.split("@")[0] ??
-                    "Unknown";
+                  const name = r.reviewer_name ?? "Unknown";
                   return (
                     <tr key={r.id} className="hover:bg-secondary/20 transition-colors">
                       <td className="px-5 py-4">
