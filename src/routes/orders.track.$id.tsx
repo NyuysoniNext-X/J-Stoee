@@ -24,16 +24,16 @@ type OrderData = {
   order_items: {
     product_title_snapshot: string;
     quantity: number;
-    unit_price_snapshot: number;
+    unit_price: number;
     line_total: number;
   }[];
   deliveries: {
     status: string;
     delivery_personnel_id: string | null;
-    estimated_delivery_time: string | null;
-    actual_delivery_time: string | null;
+    delivered_at: string | null;
     seller_ready_at: string | null;
     picked_up_at: string | null;
+    assigned_at: string | null;
   }[];
 };
 
@@ -61,16 +61,16 @@ export const Route = createFileRoute("/orders/track/$id")({
         order_items(
           product_title_snapshot,
           quantity,
-          unit_price_snapshot,
+          unit_price,
           line_total
         ),
         deliveries(
           status,
           delivery_personnel_id,
-          estimated_delivery_time,
-          actual_delivery_time,
+          delivered_at,
           seller_ready_at,
-          picked_up_at
+          picked_up_at,
+          assigned_at
         )
       `)
       .eq("id", params.id)
@@ -229,9 +229,9 @@ function TrackOrderPage() {
                     <p className={`font-medium ${done ? "" : "text-muted-foreground"}`}>
                       {t(s.key)}
                     </p>
-                    {active && delivery?.estimated_delivery_time && (
+                    {active && delivery?.assigned_at && (
                       <p className="text-xs text-gold mt-1 font-medium">
-                        {t("order.expected", { eta: new Date(delivery.estimated_delivery_time).toLocaleString() })}
+                        {t("order.expected", { eta: new Date(delivery.assigned_at).toLocaleString() })}
                       </p>
                     )}
                   </div>
