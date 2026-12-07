@@ -769,6 +769,19 @@ export const roleTranslations: Record<string, { en: string; fr: string }> = {
   "roles.select_category": { en: "Select category", fr: "Sélectionner une catégorie" },
   "roles.stock_quantity": { en: "Stock quantity", fr: "Quantite en stock" },
   "roles.product_image": { en: "Product Image", fr: "Image du produit" },
+  "roles.product_images": { en: "Product images", fr: "Images du produit" },
+  "roles.up_to_4_images": {
+    en: "up to {{max}} images ({{current}} selected)",
+    fr: "jusqu'à {{max}} images ({{current}} sélectionnée(s))",
+  },
+  "roles.max_4_images_reached": {
+    en: "You can add up to 4 images per product",
+    fr: "Vous pouvez ajouter jusqu'à 4 images par produit",
+  },
+  "roles.keep_at_least_one_image": {
+    en: "Keep at least one image for the product",
+    fr: "Gardez au moins une image pour le produit",
+  },
   "roles.png_jpg_webp_up_to_5mb": {
     en: "PNG, JPG, WEBP up to 5MB",
     fr: "PNG, JPG, WEBP jusqu'à 5 Mo",

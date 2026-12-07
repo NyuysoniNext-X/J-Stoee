@@ -19,6 +19,8 @@ export type StorefrontProduct = {
   seller: string;
   image: string;
   imageSrc?: string;
+  /** All image URLs for this product, ordered by position (gallery views). */
+  images: string[];
   badge?: "new" | "hot" | "sale";
   description: string;
   stock: number;
@@ -55,6 +57,8 @@ function mapToStorefront(row: ProductJoinRow, index = 0): StorefrontProduct {
 
   const stock = variants.reduce((sum, v) => sum + (v.stock_quantity ?? 0), 0);
 
+  const imageUrls = images.map((img) => img.url).filter((u): u is string => !!u);
+
   return {
     id: row.id,
     name: row.title,
@@ -64,7 +68,8 @@ function mapToStorefront(row: ProductJoinRow, index = 0): StorefrontProduct {
     category: row.categories?.name ?? "General",
     seller: row.seller_stores?.store_name ?? "J-STORE seller",
     image: `hsl(${FALLBACK_HUES[index % FALLBACK_HUES.length]} 60% 55%)`,
-    imageSrc: images[0]?.url,
+    imageSrc: imageUrls[0],
+    images: imageUrls,
     description: row.description ?? "",
     stock,
   };

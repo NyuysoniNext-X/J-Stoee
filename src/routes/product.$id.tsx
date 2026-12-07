@@ -60,22 +60,18 @@ function ProductPage() {
     setActiveImage(0);
   }, [product.id]);
 
-  // Build 4 gallery views. Real photos get subtle crop/zoom variations per thumb;
-  // gradient placeholders rotate the angle so thumbs look distinct.
-  const views = useMemo(() => {
-    if (product.imageSrc) {
-      const crops = [
-        { position: "center", scale: 1 },
-        { position: "top", scale: 1.15 },
-        { position: "right", scale: 1.1 },
-        { position: "bottom", scale: 1.2 },
-      ] as const;
-      return crops.map((c) => ({ type: "photo" as const, ...c }));
+  // Gallery views — one per uploaded image (sorted by position). Gradient
+  // placeholders only when the product has no photos at all.
+  type GalleryView = { type: "photo"; url: string } | { type: "gradient"; angle: number };
+  const views: GalleryView[] = useMemo(() => {
+    const urls: string[] = product.images ?? [];
+    if (urls.length > 0) {
+      return urls.map((url) => ({ type: "photo" as const, url }));
     }
     return [0, 1, 2, 3].map((i) => ({ type: "gradient" as const, angle: 135 + i * 30 }));
-  }, [product.imageSrc, product.id]);
+  }, [product.images, product.id]);
 
-  const current = views[activeImage];
+  const current = views[activeImage] ?? views[0];
 
   return (
     <div className="mx-auto max-w-[1536px] px-6 py-8">
@@ -107,10 +103,9 @@ function ProductPage() {
           >
             {current.type === "photo" ? (
               <img
-                src={product.imageSrc}
+                src={current.url}
                 alt={product.name}
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-500"
-                style={{ objectPosition: current.position, transform: `scale(${current.scale})` }}
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
@@ -120,7 +115,10 @@ function ProductPage() {
               </div>
             )}
           </motion.div>
-          <div className="grid grid-cols-4 gap-3">
+          <div
+            className="grid gap-3"
+            style={{ gridTemplateColumns: `repeat(${Math.min(views.length, 4)}, minmax(0, 1fr))` }}
+          >
             {views.map((v, i) => (
               <button
                 key={i}
@@ -136,10 +134,9 @@ function ProductPage() {
               >
                 {v.type === "photo" && (
                   <img
-                    src={product.imageSrc}
+                    src={v.url}
                     alt=""
                     className="h-full w-full object-cover"
-                    style={{ objectPosition: v.position, transform: `scale(${v.scale})` }}
                   />
                 )}
               </button>
