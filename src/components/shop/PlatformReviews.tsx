@@ -35,19 +35,16 @@ type Review = {
   created_at: string;
 };
 
-/** Number of visible cards: 1 on mobile, 2 at sm (640px), 3 at lg. */
+/** Number of visible cards: 1 on mobile/tablet, 2 at lg (1024px). */
 function usePerView(): number {
   const [perView, setPerView] = useState(1);
 
   useEffect(() => {
-    const sm = window.matchMedia("(min-width: 640px)");
     const lg = window.matchMedia("(min-width: 1024px)");
-    const update = () => setPerView(lg.matches ? 3 : sm.matches ? 2 : 1);
+    const update = () => setPerView(lg.matches ? 2 : 1);
     update();
-    sm.addEventListener("change", update);
     lg.addEventListener("change", update);
     return () => {
-      sm.removeEventListener("change", update);
       lg.removeEventListener("change", update);
     };
   }, []);
@@ -218,7 +215,7 @@ export function PlatformReviews() {
           {items.map(({ review, key }) => (
             <div
               key={key}
-              className="w-full sm:w-1/2 lg:w-1/3 shrink-0 px-2.5"
+              className="w-full lg:w-1/2 shrink-0 px-2.5"
             >
               <ReviewCard review={review} />
             </div>
