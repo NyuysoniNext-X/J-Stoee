@@ -82,8 +82,7 @@ Deno.serve(async (req) => {
             .insert({
               user_id: adminUser.user_id,
               title: 'Auto-assignment failed',
-              body: `Delivery for order ${delivery.order_id} could not be assigned — no available agents in ${city}.`,
-              link: '/admin/deliveries'
+              body: `Delivery for order ${delivery.order_id} could not be assigned — no available agents in ${city}.`
             });
         }
         continue;
