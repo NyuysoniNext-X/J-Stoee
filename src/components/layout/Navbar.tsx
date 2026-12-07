@@ -72,16 +72,21 @@ export function Navbar() {
       </div>
 
       <div className="mx-auto max-w-[1536px] px-4 md:px-6 h-16 flex items-center gap-4">
+        {/* Mobile: left slot */}
         <button
-          className="md:hidden p-2 -ml-2"
+          className="md:hidden p-2 -ml-2 shrink-0"
           onClick={() => setMobileOpen(true)}
           aria-label={t("nav.menu")}
         >
           <Menu className="h-5 w-5" />
         </button>
-        <Logo />
+        {/* Logo — centered on mobile, left-aligned on desktop */}
+        <div className="flex-1 md:flex-none flex md:block justify-center">
+          <Logo />
+        </div>
         <SearchBox className="flex-1 max-w-2xl mx-auto hidden md:block" />
-        <div className="flex items-center gap-1">
+        {/* Mobile: right slot — icons only */}
+        <div className="flex items-center gap-1 shrink-0">
           <Button
             variant="ghost"
             size="icon"
