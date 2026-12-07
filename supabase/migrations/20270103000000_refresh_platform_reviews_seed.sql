@@ -1,8 +1,8 @@
 -- ============================================================
 -- Refresh: Platform Reviews Seed
--- Clears ALL existing platform_reviews rows (old duplicates + stale seed),
--- then inserts 6 fresh reviews using the real accounts already in auth.users.
--- No new users are created — IDs are looked up by email at runtime.
+-- Clears ALL existing platform reviews, then inserts 6 fresh
+-- reviews using real accounts that already exist in auth.users.
+-- No new users are created — UUIDs are looked up by email.
 -- ============================================================
 
 do $$
@@ -13,36 +13,33 @@ declare
   u4  uuid;
   u5  uuid;
   u6  uuid;
-  -- old fixed seed UUIDs to clean up ghost rows from previous migrations
-  old1 uuid := '00000000-0000-0000-0000-000000000101';
-  old2 uuid := '00000000-0000-0000-0000-000000000102';
-  old3 uuid := '00000000-0000-0000-0000-000000000103';
-  old4 uuid := '00000000-0000-0000-0000-000000000104';
-  old5 uuid := '00000000-0000-0000-0000-000000000105';
-  old6 uuid := '00000000-0000-0000-0000-000000000106';
-  old7 uuid := '00000000-0000-0000-0000-000000000107';
-  old8 uuid := '00000000-0000-0000-0000-000000000108';
+  -- old ghost UUIDs to clean up from previous seed runs
+  g1  uuid := '00000000-0000-0000-0000-000000000101';
+  g2  uuid := '00000000-0000-0000-0000-000000000102';
+  g3  uuid := '00000000-0000-0000-0000-000000000103';
+  g4  uuid := '00000000-0000-0000-0000-000000000104';
+  g5  uuid := '00000000-0000-0000-0000-000000000105';
+  g6  uuid := '00000000-0000-0000-0000-000000000106';
+  g7  uuid := '00000000-0000-0000-0000-000000000107';
+  g8  uuid := '00000000-0000-0000-0000-000000000108';
 begin
 
-  -- 1. Wipe all existing platform_reviews (removes duplicates and stale rows)
+  -- 1. Wipe all existing platform reviews (duplicates and old seeds)
   DELETE FROM public.platform_reviews;
 
-  -- 2. Remove old ghost profiles and users from previous seed runs
-  DELETE FROM public.profiles
-  WHERE id IN (old1, old2, old3, old4, old5, old6, old7, old8);
+  -- 2. Remove old ghost users from previous seed runs
+  DELETE FROM public.profiles  WHERE id IN (g1,g2,g3,g4,g5,g6,g7,g8);
+  DELETE FROM auth.users       WHERE id IN (g1,g2,g3,g4,g5,g6,g7,g8);
 
-  DELETE FROM auth.users
-  WHERE id IN (old1, old2, old3, old4, old5, old6, old7, old8);
-
-  -- 3. Look up UUIDs of the real existing accounts by email
+  -- 3. Look up UUIDs of the real accounts by email
   SELECT id INTO u1 FROM auth.users WHERE email = 'leelenasheri@gmail.com'  LIMIT 1;
-  SELECT id INTO u2 FROM auth.users WHERE email = 'onyx@gmail.com'           LIMIT 1;
-  SELECT id INTO u3 FROM auth.users WHERE email = 'leedevtechhub@gmail.com'  LIMIT 1;
+  SELECT id INTO u2 FROM auth.users WHERE email = 'onyx@gmail.com'          LIMIT 1;
+  SELECT id INTO u3 FROM auth.users WHERE email = 'leedevtechhub@gmail.com' LIMIT 1;
   SELECT id INTO u4 FROM auth.users WHERE email = 'joshuaalomboseh@gmail.com' LIMIT 1;
-  SELECT id INTO u5 FROM auth.users WHERE email = 'onyxasheri@gmail.com'     LIMIT 1;
-  SELECT id INTO u6 FROM auth.users WHERE email = 'asherixfree@gmail.com'    LIMIT 1;
+  SELECT id INTO u5 FROM auth.users WHERE email = 'onyxasheri@gmail.com'    LIMIT 1;
+  SELECT id INTO u6 FROM auth.users WHERE email = 'asherixfree@gmail.com'   LIMIT 1;
 
-  -- 4. Insert reviews only for accounts that exist (skip nulls gracefully)
+  -- 4. Insert reviews only for accounts that were found
   INSERT INTO public.platform_reviews (reviewer_id, rating, comment, reviewer_name, is_visible, created_at)
   SELECT * FROM (VALUES
     (u1, 5,
