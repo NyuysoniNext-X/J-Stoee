@@ -21,10 +21,13 @@ import {
 import heroImg from "@/assets/hero.jpg";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { PlatformReviews } from "@/components/shop/PlatformReviews";
+import { WritePlatformReview } from "@/components/shop/WritePlatformReview";
 import { buildBoostMap, fetchActiveBoosts, fetchBestSellerIds, fetchProducts } from "@/lib/queries";
 import { BOOST_TIER_ORDER } from "@/lib/types";
 import type { Product } from "@/lib/services/products";
 import { useI18n } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -63,6 +66,7 @@ const SCROLL_CATEGORIES = [
 
 function Home() {
   const { t } = useI18n();
+  const { user } = useAuth();
   const { products: PRODUCTS, bestSellerIds, boosts } = Route.useLoaderData();
   // PRODUCTS arrives newest-first, so the first 8 are the latest arrivals.
   // Featured = products from sellers with an active boost, highest tier first
@@ -277,6 +281,23 @@ function Home() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Reviews */}
+      <section id="reviews" className="py-16 px-4">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl font-bold text-center mb-2">{t("reviews.title")}</h2>
+          <p className="text-center text-muted-foreground mb-10">{t("reviews.subtitle")}</p>
+          <PlatformReviews />
+          {user ? (
+            <WritePlatformReview />
+          ) : (
+            <p className="text-center mt-8 text-muted-foreground">
+              <a href="/login" className="text-primary underline">{t("signIn")}</a>{" "}
+              {t("reviews.signInPrompt")}
+            </p>
+          )}
         </div>
       </section>
 

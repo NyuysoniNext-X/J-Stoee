@@ -40,7 +40,9 @@ import { Route as AuthenticatedDeliveryDashboardRouteImport } from './routes/_au
 import { Route as AuthenticatedOrdersIndexRouteImport } from './routes/_authenticated/orders.index'
 import { Route as OrdersTrackIdRouteImport } from './routes/orders.track.$id'
 import { Route as AuthenticatedAdminAdminDashboardRouteImport } from './routes/_authenticated/_admin/admin.dashboard'
+import { Route as AuthenticatedAdminAdminOrdersRouteImport } from './routes/_authenticated/_admin/admin.orders'
 import { Route as AuthenticatedAdminAdminPaymentsRouteImport } from './routes/_authenticated/_admin/admin.payments'
+import { Route as AuthenticatedAdminAdminPlatformReviewsRouteImport } from './routes/_authenticated/_admin/admin.platform-reviews'
 import { Route as AuthenticatedAdminAdminProductsRouteImport } from './routes/_authenticated/_admin/admin.products'
 import { Route as AuthenticatedAdminAdminSellerApplicationsRouteImport } from './routes/_authenticated/_admin/admin.seller-applications'
 import { Route as AuthenticatedAdminAdminSellerBoostsRouteImport } from './routes/_authenticated/_admin/admin.seller-boosts'
@@ -207,10 +209,22 @@ const AuthenticatedAdminAdminDashboardRoute =
     path: '/admin/dashboard',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminAdminOrdersRoute =
+  AuthenticatedAdminAdminOrdersRouteImport.update({
+    id: '/admin/orders',
+    path: '/admin/orders',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminAdminPaymentsRoute =
   AuthenticatedAdminAdminPaymentsRouteImport.update({
     id: '/admin/payments',
     path: '/admin/payments',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminAdminPlatformReviewsRoute =
+  AuthenticatedAdminAdminPlatformReviewsRouteImport.update({
+    id: '/admin/platform-reviews',
+    path: '/admin/platform-reviews',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminAdminProductsRoute =
@@ -307,7 +321,9 @@ export interface FileRoutesByFullPath {
   '/orders/track/$id': typeof OrdersTrackIdRoute
   '/orders/': typeof AuthenticatedOrdersIndexRoute
   '/admin/dashboard': typeof AuthenticatedAdminAdminDashboardRoute
+  '/admin/orders': typeof AuthenticatedAdminAdminOrdersRoute
   '/admin/payments': typeof AuthenticatedAdminAdminPaymentsRoute
+  '/admin/platform-reviews': typeof AuthenticatedAdminAdminPlatformReviewsRoute
   '/admin/products': typeof AuthenticatedAdminAdminProductsRoute
   '/admin/seller-applications': typeof AuthenticatedAdminAdminSellerApplicationsRoute
   '/admin/seller-boosts': typeof AuthenticatedAdminAdminSellerBoostsRoute
@@ -347,7 +363,9 @@ export interface FileRoutesByTo {
   '/orders/track/$id': typeof OrdersTrackIdRoute
   '/orders': typeof AuthenticatedOrdersIndexRoute
   '/admin/dashboard': typeof AuthenticatedAdminAdminDashboardRoute
+  '/admin/orders': typeof AuthenticatedAdminAdminOrdersRoute
   '/admin/payments': typeof AuthenticatedAdminAdminPaymentsRoute
+  '/admin/platform-reviews': typeof AuthenticatedAdminAdminPlatformReviewsRoute
   '/admin/products': typeof AuthenticatedAdminAdminProductsRoute
   '/admin/seller-applications': typeof AuthenticatedAdminAdminSellerApplicationsRoute
   '/admin/seller-boosts': typeof AuthenticatedAdminAdminSellerBoostsRoute
@@ -393,7 +411,9 @@ export interface FileRoutesById {
   '/orders/track/$id': typeof OrdersTrackIdRoute
   '/_authenticated/orders/': typeof AuthenticatedOrdersIndexRoute
   '/_authenticated/_admin/admin/dashboard': typeof AuthenticatedAdminAdminDashboardRoute
+  '/_authenticated/_admin/admin/orders': typeof AuthenticatedAdminAdminOrdersRoute
   '/_authenticated/_admin/admin/payments': typeof AuthenticatedAdminAdminPaymentsRoute
+  '/_authenticated/_admin/admin/platform-reviews': typeof AuthenticatedAdminAdminPlatformReviewsRoute
   '/_authenticated/_admin/admin/products': typeof AuthenticatedAdminAdminProductsRoute
   '/_authenticated/_admin/admin/seller-applications': typeof AuthenticatedAdminAdminSellerApplicationsRoute
   '/_authenticated/_admin/admin/seller-boosts': typeof AuthenticatedAdminAdminSellerBoostsRoute
@@ -435,7 +455,9 @@ export interface FileRouteTypes {
     | '/orders/track/$id'
     | '/orders/'
     | '/admin/dashboard'
+    | '/admin/orders'
     | '/admin/payments'
+    | '/admin/platform-reviews'
     | '/admin/products'
     | '/admin/seller-applications'
     | '/admin/seller-boosts'
@@ -475,7 +497,9 @@ export interface FileRouteTypes {
     | '/orders/track/$id'
     | '/orders'
     | '/admin/dashboard'
+    | '/admin/orders'
     | '/admin/payments'
+    | '/admin/platform-reviews'
     | '/admin/products'
     | '/admin/seller-applications'
     | '/admin/seller-boosts'
@@ -520,7 +544,9 @@ export interface FileRouteTypes {
     | '/orders/track/$id'
     | '/_authenticated/orders/'
     | '/_authenticated/_admin/admin/dashboard'
+    | '/_authenticated/_admin/admin/orders'
     | '/_authenticated/_admin/admin/payments'
+    | '/_authenticated/_admin/admin/platform-reviews'
     | '/_authenticated/_admin/admin/products'
     | '/_authenticated/_admin/admin/seller-applications'
     | '/_authenticated/_admin/admin/seller-boosts'
@@ -778,11 +804,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdminDashboardRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/_admin/admin/orders': {
+      id: '/_authenticated/_admin/admin/orders'
+      path: '/admin/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AuthenticatedAdminAdminOrdersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/_admin/admin/payments': {
       id: '/_authenticated/_admin/admin/payments'
       path: '/admin/payments'
       fullPath: '/admin/payments'
       preLoaderRoute: typeof AuthenticatedAdminAdminPaymentsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/admin/platform-reviews': {
+      id: '/_authenticated/_admin/admin/platform-reviews'
+      path: '/admin/platform-reviews'
+      fullPath: '/admin/platform-reviews'
+      preLoaderRoute: typeof AuthenticatedAdminAdminPlatformReviewsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/_admin/admin/products': {
@@ -867,7 +907,9 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAdminDashboardRoute: typeof AuthenticatedAdminAdminDashboardRoute
+  AuthenticatedAdminAdminOrdersRoute: typeof AuthenticatedAdminAdminOrdersRoute
   AuthenticatedAdminAdminPaymentsRoute: typeof AuthenticatedAdminAdminPaymentsRoute
+  AuthenticatedAdminAdminPlatformReviewsRoute: typeof AuthenticatedAdminAdminPlatformReviewsRoute
   AuthenticatedAdminAdminProductsRoute: typeof AuthenticatedAdminAdminProductsRoute
   AuthenticatedAdminAdminSellerApplicationsRoute: typeof AuthenticatedAdminAdminSellerApplicationsRoute
   AuthenticatedAdminAdminSellerBoostsRoute: typeof AuthenticatedAdminAdminSellerBoostsRoute
@@ -877,7 +919,10 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAdminDashboardRoute: AuthenticatedAdminAdminDashboardRoute,
+  AuthenticatedAdminAdminOrdersRoute: AuthenticatedAdminAdminOrdersRoute,
   AuthenticatedAdminAdminPaymentsRoute: AuthenticatedAdminAdminPaymentsRoute,
+  AuthenticatedAdminAdminPlatformReviewsRoute:
+    AuthenticatedAdminAdminPlatformReviewsRoute,
   AuthenticatedAdminAdminProductsRoute: AuthenticatedAdminAdminProductsRoute,
   AuthenticatedAdminAdminSellerApplicationsRoute:
     AuthenticatedAdminAdminSellerApplicationsRoute,

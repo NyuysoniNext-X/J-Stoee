@@ -795,6 +795,19 @@ const dict: Dict = {
     fr: "Pour toute question sur les remboursements, contactez-nous à l'adresse",
   },
   "roles.effective_date": { en: "Effective date", fr: "Date d'entrée en vigueur" },
+  "reviews.title": {
+    en: "What Our Customers Say",
+    fr: "Ce que disent nos clients",
+  },
+  "reviews.subtitle": {
+    en: "Real feedback from the J-Store community",
+    fr: "Des retours authentiques de la communauté J-Store",
+  },
+  "reviews.signInPrompt": {
+    en: "to leave a platform review",
+    fr: "pour laisser un avis sur la plateforme",
+  },
+  "signIn": { en: "Sign in", fr: "Se connecter" },
 };
 
 const Ctx = createContext<{
