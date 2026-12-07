@@ -17,6 +17,7 @@ import {
   Package,
   Truck,
   Building2,
+  Search,
 } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "@/components/brand/Logo";
@@ -45,6 +46,7 @@ export function Navbar() {
   const { lang, setLang, t } = useI18n();
   const { user, isAuthenticated, roles, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { data: categories = [] } = useCategories();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const showCategoryBar = pathname.startsWith("/shop");
@@ -91,11 +93,19 @@ export function Navbar() {
           <Logo />
         </div>
 
-        {/* Search — visible on mobile and desktop, full width on mobile below navbar */}
+        {/* Search — visible on desktop, icon-only on mobile */}
         <SearchBox className="flex-1 max-w-2xl mx-auto hidden md:block" />
 
         {/* Right: icons pushed to far right on mobile */}
         <div className="flex items-center gap-1 ml-auto md:ml-auto shrink-0">
+          {/* Mobile search icon */}
+          <button
+            className="md:hidden p-2 rounded-md hover:bg-muted"
+            onClick={() => setSearchOpen(!searchOpen)}
+            aria-label={t("nav.search")}
+          >
+            <Search className="h-5 w-5" />
+          </button>
           <Button
             variant="ghost"
             size="icon"
@@ -237,10 +247,12 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile search bar — always visible below main navbar on mobile */}
-      <div className="md:hidden px-4 pb-3">
-        <SearchBox className="w-full" />
-      </div>
+      {/* Mobile search bar — toggles on/off when search icon clicked */}
+      {searchOpen && (
+        <div className="md:hidden px-4 pb-3">
+          <SearchBox className="w-full" onNavigate={() => setSearchOpen(false)} />
+        </div>
+      )}
 
       {showCategoryBar && (
         <nav className="hidden md:block border-t border-border">
