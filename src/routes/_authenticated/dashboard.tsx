@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -16,6 +17,13 @@ import {
   Shield,
 } from "lucide-react";
 import { useAuth, type AppRole } from "@/lib/auth";
+import {
+  usePlatformLedgerSummary,
+  usePlatformRevenueStats,
+  type PlatformLedgerSummary,
+  type PlatformRevenueStats,
+} from "@/lib/queries";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatFCFA } from "@/lib/format";
@@ -81,13 +89,29 @@ function navItems(role: AppRole | string | undefined, t: (key: string) => string
   return map[role ?? "customer"] ?? map.customer;
 }
 
-function stats(role: AppRole | string | undefined, t: (key: string) => string) {
-  const s = (label: string, value: string, delta: string, icon: typeof Wallet) => ({
+function stats(
+  role: AppRole | string | undefined,
+  t: (key: string) => string,
+  revenue?: UseQueryResult<PlatformRevenueStats>,
+  ledger?: UseQueryResult<PlatformLedgerSummary>,
+) {
+  const s = (label: string, value: ReactNode, delta: string, icon: typeof Wallet) => ({
     label,
     value,
     delta,
     icon,
   });
+  // Revenue figures come from staff-only RPCs — render a skeleton while
+  // loading and an em dash when unavailable instead of crashing the page.
+  const skeleton = (
+    <span className="inline-block h-7 w-24 animate-pulse rounded-md bg-muted align-middle" />
+  );
+  const money = (amount: number | undefined, q?: UseQueryResult<unknown>) =>
+    q?.isLoading
+      ? skeleton
+      : q?.isError || amount == null
+        ? "—"
+        : formatFCFA(amount);
   switch (role) {
     case "seller":
       return [
@@ -102,14 +126,29 @@ function stats(role: AppRole | string | undefined, t: (key: string) => string) {
       ];
     case "admin":
       return [
-        s(t("roles.platform_gmv"), formatFCFA(12_400_000), t("roles.up_8_percent"), Wallet),
+        s(
+          t("roles.platform_gmv"),
+          money(revenue?.data?.total_gmv, revenue),
+          t("roles.up_8_percent"),
+          Wallet,
+        ),
         s(t("roles.pending_approvals"), "6", t("roles.kyc_queue"), Store),
         s(t("roles.new_users_7d"), "142", t("roles.up_23_percent"), Users),
       ];
     case "super_admin":
       return [
-        s(t("roles.escrow_balance"), formatFCFA(3_120_000), t("roles.held_funds"), Wallet),
-        s(t("roles.commission_30d"), formatFCFA(620_000), t("roles.5_percent_of_gmv"), ShieldCheck),
+        s(
+          t("roles.escrow_balance"),
+          money(revenue?.data?.escrow_balance, revenue),
+          t("roles.held_funds"),
+          Wallet,
+        ),
+        s(
+          t("roles.commission_30d"),
+          money(ledger?.data?.total_commission_earned, ledger),
+          t("roles.5_percent_of_gmv"),
+          ShieldCheck,
+        ),
         s(t("roles.active_sellers"), "184", t("roles.up_9"), Store),
       ];
     case "delivery":
@@ -206,8 +245,18 @@ function DashboardPage() {
           ? "delivery"
           : "customer";
 
+  // Revenue RPCs are staff-only — only call them on admin dashboards.
+  const isStaff = primaryRole === "admin" || primaryRole === "super_admin";
+  const revenueStats = usePlatformRevenueStats(isStaff);
+  const ledgerSummary = usePlatformLedgerSummary(isStaff);
+
   const nav = navItems(primaryRole, t);
-  const statList = stats(primaryRole, t);
+  const statList = stats(
+    primaryRole,
+    t,
+    isStaff ? revenueStats : undefined,
+    isStaff ? ledgerSummary : undefined,
+  );
 
   return (
     <div className="mx-auto max-w-[1536px] px-4 sm:px-6 py-8">

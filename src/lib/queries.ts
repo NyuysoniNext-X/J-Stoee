@@ -250,6 +250,67 @@ export function useSubmitPlatformReview() {
   });
 }
 
+// ── Platform revenue & ledger (admin / super-admin) ──────────────────────
+
+export type PlatformRevenueStats = {
+  total_gmv: number;
+  pending_payments: number;
+  escrow_balance: number;
+  total_paid_out: number;
+  pending_withdrawals: number;
+  revenue_this_month: number;
+  revenue_last_month: number;
+  orders_this_month: number;
+  total_confirmed_orders: number;
+};
+
+export type PlatformLedgerSummary = {
+  total_escrow_released: number;
+  total_commission_earned: number;
+  total_seller_paid: number;
+  total_delivery_fees: number;
+  total_delivery_agents_paid: number;
+};
+
+/**
+ * Platform-level revenue statistics (GMV, escrow, payouts). The RPC is
+ * staff-only, so pass `enabled: false` for non-admin roles to avoid a
+ * guaranteed "Access denied" error on every dashboard load.
+ */
+export function usePlatformRevenueStats(
+  enabled = true,
+): UseQueryResult<PlatformRevenueStats> {
+  return useQuery({
+    queryKey: ["platform-revenue-stats"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_platform_revenue_stats");
+      if (error) throw error;
+      return data as unknown as PlatformRevenueStats;
+    },
+    enabled,
+    staleTime: 30_000,
+  });
+}
+
+/**
+ * Platform ledger summary (commission earned, escrow released, seller
+ * payouts). Staff-only RPC — same `enabled` caveat as above.
+ */
+export function usePlatformLedgerSummary(
+  enabled = true,
+): UseQueryResult<PlatformLedgerSummary> {
+  return useQuery({
+    queryKey: ["platform-ledger-summary"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_platform_ledger_summary");
+      if (error) throw error;
+      return data as unknown as PlatformLedgerSummary;
+    },
+    enabled,
+    staleTime: 30_000,
+  });
+}
+
 export function useActiveBoosts(): UseQueryResult<ActiveBoost[]> {
   return useQuery({
     queryKey: ["active-boosts"],
