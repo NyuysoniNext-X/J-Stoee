@@ -168,7 +168,7 @@ export type PlatformReview = {
   comment: string;
   is_visible: boolean;
   created_at: string;
-  profiles: { display_name: string | null; email: string | null } | null;
+  profiles: { display_name: string | null } | null;
 };
 
 /** Visible platform reviews for the landing page (anon-readable). */
@@ -178,7 +178,7 @@ export function usePlatformReviews() {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("platform_reviews")
-        .select("*, profiles(display_name, email)")
+        .select("*, profiles(display_name)")
         .eq("is_visible", true)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -195,7 +195,7 @@ export function useAllPlatformReviews() {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("platform_reviews")
-        .select("*, profiles(display_name, email)")
+        .select("*, profiles(display_name)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as PlatformReview[];

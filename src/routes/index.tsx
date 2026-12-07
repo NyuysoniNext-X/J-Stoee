@@ -246,30 +246,6 @@ function Home() {
         </div>
       </section>
 
-      {/* Newsletter */}
-      <section className="mx-auto max-w-4xl px-6 py-16">
-        <div className="rounded-3xl border border-border bg-card p-10 text-center">
-          <h3 className="font-display text-3xl font-bold">{t("home.discountTitle")}</h3>
-          <p className="text-muted-foreground mt-2">{t("home.newsletterIntro")}</p>
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="mt-6 flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
-          >
-            <input
-              type="email"
-              required
-              placeholder="your@email.com"
-              className="flex-1 h-12 rounded-full px-5 bg-secondary border border-transparent focus:outline-none focus:border-gold"
-            />
-            <Button
-              type="submit"
-              className="rounded-full h-12 px-7 bg-navy text-navy-foreground hover:bg-gold hover:text-gold-foreground"
-            >
-              {t("home.subscribe")}
-            </Button>
-          </form>
-        </div>
-      </section>
     </div>
   );
 }

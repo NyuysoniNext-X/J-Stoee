@@ -247,7 +247,7 @@ export function Navbar() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-background p-6 overflow-y-auto">
+          <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-background p-6 overflow-y-auto overscroll-contain" style={{ maxHeight: "100dvh" }}>
             <div className="flex items-center justify-between mb-6">
               <Logo />
               <button onClick={() => setMobileOpen(false)} aria-label={t("nav.close")}>

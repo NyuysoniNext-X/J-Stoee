@@ -17,19 +17,17 @@ function relativeDate(iso: string): string {
 }
 
 function avatarInitial(review: {
-  profiles: { display_name: string | null; email: string | null } | null;
+  profiles: { display_name: string | null } | null;
 }): string {
   const name = review.profiles?.display_name;
   if (name) return name.charAt(0).toUpperCase();
-  const email = review.profiles?.email;
-  if (email) return email.charAt(0).toUpperCase();
   return "?";
 }
 
 function displayName(review: {
-  profiles: { display_name: string | null; email: string | null } | null;
+  profiles: { display_name: string | null } | null;
 }): string {
-  return review.profiles?.display_name ?? review.profiles?.email?.split("@")[0] ?? "Anonymous";
+  return review.profiles?.display_name ?? "Anonymous";
 }
 
 export function PlatformReviews() {
