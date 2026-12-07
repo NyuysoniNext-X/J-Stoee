@@ -1677,6 +1677,19 @@ begin
   update public.order_groups set payment_status='held_in_escrow',updated_at=now() where id=p_group;
   update public.orders set status='confirmed',updated_at=now() where order_group_id=p_group and status='pending';
   update public.payment_verifications set status='confirmed',verified_by=v_actor,verified_at=now() where order_group_id=p_group and status='pending';
+  
+  -- Create delivery records for all confirmed orders in this group
+  insert into public.deliveries (order_id, status, delivery_fee, pickup_address, is_fragile, seller_ready_at, seller_confirmed_pickup, courier_confirmed_pickup)
+  select o.id, 'unassigned'::public.delivery_status, o.delivery_fee, null, false, null, false, false
+  from public.orders o
+  where o.order_group_id = p_group and o.status = 'confirmed' and not exists (select 1 from public.deliveries d where d.order_id = o.id);
+
+  -- Notify sellers that they have a new order to prepare
+  insert into public.notifications (user_id, title, body)
+  select ss.owner_id, 'New order received', 'Order ' || o.order_number || ' has been paid. Mark it ready for pickup when prepared.'
+  from public.orders o join public.seller_stores ss on ss.id = o.store_id
+  where o.order_group_id = p_group and o.status = 'confirmed';
+  
   insert into public.platform_ledger(entry_type,order_group_id,amount,description) values('payment_received',p_group,v_grp.total,'Payment confirmed for '||v_grp.group_number);
   insert into public.notifications(user_id,title,body) values(v_grp.buyer_id,'Payment confirmed','Your payment of '||(v_grp.total)||' XAF has been verified. Your order is now being processed.');
 end; $$;
