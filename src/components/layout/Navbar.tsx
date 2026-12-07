@@ -72,21 +72,29 @@ export function Navbar() {
       </div>
 
       <div className="mx-auto max-w-[1536px] px-4 md:px-6 h-16 flex items-center gap-4">
-        {/* Mobile: left slot */}
-        <button
-          className="md:hidden p-2 -ml-2 shrink-0"
-          onClick={() => setMobileOpen(true)}
-          aria-label={t("nav.menu")}
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-        {/* Logo — slightly left of center on mobile, left-aligned on desktop */}
-        <div className="flex-1 md:flex-none flex md:block justify-center -ml-6 md:ml-0">
+        {/* Mobile: 3-column layout — hamburger | logo centered | icons */}
+        {/* Desktop: logo | search | icons in a row */}
+
+        {/* Left: hamburger (mobile) */}
+        <div className="md:hidden flex items-center w-10 shrink-0">
+          <button
+            className="p-2 -ml-2"
+            onClick={() => setMobileOpen(true)}
+            aria-label={t("nav.menu")}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Center: logo — absolutely centered on mobile, normal flow on desktop */}
+        <div className="flex-1 flex md:flex-none md:block justify-center">
           <Logo />
         </div>
+
         <SearchBox className="flex-1 max-w-2xl mx-auto hidden md:block" />
-        {/* Mobile: right slot — icons only */}
-        <div className="flex items-center gap-1 shrink-0">
+
+        {/* Right: icons */}
+        <div className="flex items-center gap-1 shrink-0 md:ml-auto min-w-[theme(spacing.10)]">
           <Button
             variant="ghost"
             size="icon"
