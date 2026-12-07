@@ -80,8 +80,8 @@ export function Navbar() {
         >
           <Menu className="h-5 w-5" />
         </button>
-        {/* Logo — centered on mobile, left-aligned on desktop */}
-        <div className="flex-1 md:flex-none flex md:block justify-center">
+        {/* Logo — slightly left of center on mobile, left-aligned on desktop */}
+        <div className="flex-1 md:flex-none flex md:block justify-center -ml-6 md:ml-0">
           <Logo />
         </div>
         <SearchBox className="flex-1 max-w-2xl mx-auto hidden md:block" />
