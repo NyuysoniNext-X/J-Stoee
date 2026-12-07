@@ -21,13 +21,12 @@ import {
 import heroImg from "@/assets/hero.jpg";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { PlatformReviews } from "@/components/shop/PlatformReviews";
-import { WritePlatformReview } from "@/components/shop/WritePlatformReview";
 import { buildBoostMap, fetchActiveBoosts, fetchBestSellerIds, fetchProducts } from "@/lib/queries";
 import { BOOST_TIER_ORDER } from "@/lib/types";
 import type { Product } from "@/lib/services/products";
 import { useI18n } from "@/lib/i18n";
-import { useAuth } from "@/lib/auth";
+import { PlatformReviews } from "@/components/shop/PlatformReviews";
+import { WritePlatformReview } from "@/components/shop/WritePlatformReview";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -66,7 +65,6 @@ const SCROLL_CATEGORIES = [
 
 function Home() {
   const { t } = useI18n();
-  const { user } = useAuth();
   const { products: PRODUCTS, bestSellerIds, boosts } = Route.useLoaderData();
   // PRODUCTS arrives newest-first, so the first 8 are the latest arrivals.
   // Featured = products from sellers with an active boost, highest tier first
@@ -234,7 +232,7 @@ function Home() {
         />
       )}
 
-      {/* Testimonials */}
+      {/* Reviews */}
       <section className="bg-secondary/40 border-y border-border">
         <div className="mx-auto max-w-[1536px] px-6 py-16">
           <div className="text-center mb-10">
@@ -243,61 +241,8 @@ function Home() {
             </p>
             <h2 className="font-display text-4xl font-bold">{t("home.trustedCommunity")}</h2>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                name: "Aïcha M.",
-                city: "Douala",
-                key: "home.testimonialFast",
-              },
-              {
-                name: "Yannick K.",
-                city: "Yaoundé",
-                key: "home.testimonialMomo",
-              },
-              {
-                name: "Linda T.",
-                city: "Bafoussam",
-                key: "home.testimonialSeller",
-              },
-            ].map((r, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-card border border-border rounded-2xl p-6 shadow-elegant"
-              >
-                <div className="flex gap-1 mb-3">
-                  {Array.from({ length: 5 }).map((_, j) => (
-                    <Star key={j} className="h-4 w-4 fill-gold text-gold" />
-                  ))}
-                </div>
-                <p className="text-sm leading-relaxed mb-4">"{t(r.key)}"</p>
-                <p className="text-sm font-semibold">
-                  {r.name} <span className="font-normal text-muted-foreground">· {r.city}</span>
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section id="reviews" className="py-16 px-4">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-2">{t("reviews.title")}</h2>
-          <p className="text-center text-muted-foreground mb-10">{t("reviews.subtitle")}</p>
           <PlatformReviews />
-          {user ? (
-            <WritePlatformReview />
-          ) : (
-            <p className="text-center mt-8 text-muted-foreground">
-              <a href="/login" className="text-primary underline">{t("signIn")}</a>{" "}
-              {t("reviews.signInPrompt")}
-            </p>
-          )}
+          <WritePlatformReview />
         </div>
       </section>
 

@@ -159,95 +159,94 @@ export async function fetchActiveBoosts(): Promise<ActiveBoost[]> {
   }
 }
 
-export function useActiveBoosts(): UseQueryResult<ActiveBoost[]> {
-  return useQuery({
-    queryKey: ["active-boosts"],
-    queryFn: fetchActiveBoosts,
-    staleTime: 60_000,
-  });
-}
-
-// ── Platform reviews ─────────────────────────────────────────────────────
+// ── Platform reviews ──────────────────────────────────────────────────────
 
 export type PlatformReview = {
   id: string;
   reviewer_id: string;
   rating: number;
   comment: string;
+  is_visible: boolean;
   created_at: string;
   profiles: { display_name: string | null; email: string | null } | null;
 };
 
-/** Fetches all visible platform reviews ordered by newest first. */
-export function usePlatformReviews(): UseQueryResult<PlatformReview[]> {
-  return useQuery({
-    queryKey: ['platform-reviews'],
+/** Visible platform reviews for the landing page (anon-readable). */
+export function usePlatformReviews() {
+  return useQuery<PlatformReview[]>({
+    queryKey: ["platform-reviews"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('platform_reviews')
-        .select('id, reviewer_id, rating, comment, created_at, profiles(display_name, email)')
-        .eq('is_visible', true)
-        .order('created_at', { ascending: false });
+      const { data, error } = await (supabase as any)
+        .from("platform_reviews")
+        .select("*, profiles(display_name, email)")
+        .eq("is_visible", true)
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as PlatformReview[];
     },
+    staleTime: 60_000,
   });
 }
 
-/** Fetches ALL platform reviews (visible and hidden) — for admin use. */
-export function useAllPlatformReviews(): UseQueryResult<(PlatformReview & { is_visible: boolean })[]> {
-  return useQuery({
-    queryKey: ['platform-reviews-admin'],
+/** All platform reviews (visible + hidden) for the admin moderation page. */
+export function useAllPlatformReviews() {
+  return useQuery<PlatformReview[]>({
+    queryKey: ["platform-reviews-admin"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('platform_reviews')
-        .select('id, reviewer_id, rating, comment, is_visible, created_at, profiles(display_name, email)')
-        .order('created_at', { ascending: false });
+      const { data, error } = await (supabase as any)
+        .from("platform_reviews")
+        .select("*, profiles(display_name, email)")
+        .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as (PlatformReview & { is_visible: boolean })[];
+      return (data ?? []) as PlatformReview[];
     },
+    staleTime: 30_000,
   });
 }
 
-/**
- * Inserts a platform review for the signed-in user.
- * Enforces a 3-hour cooldown: at most one submission per user per 3 hours.
- * On cooldown, throws an error with message "COOLDOWN:<hours>:<minutes>".
- */
+/** Submit a platform review. Enforces 3-hour cooldown at the app layer. */
 export function useSubmitPlatformReview() {
-  const queryClient = useQueryClient();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ rating, comment }: { rating: number; comment: string }) => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      if (!user) throw new Error("Please sign in to leave a review");
 
-      // Rate-limit check: one submission per user per 3 hours
-      const threeHoursAgo = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
-      const { data: recent } = await supabase
-        .from('platform_reviews')
-        .select('created_at')
-        .eq('reviewer_id', user.id)
-        .gte('created_at', threeHoursAgo)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
+      // 3-hour cooldown check
+      const cutoff = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+      const { data: recent } = await (supabase as any)
+        .from("platform_reviews")
+        .select("created_at")
+        .eq("reviewer_id", user.id)
+        .gt("created_at", cutoff)
+        .order("created_at", { ascending: false })
+        .limit(1);
 
-      if (recent) {
-        const nextAllowed = new Date(new Date(recent.created_at).getTime() + 3 * 60 * 60 * 1000);
-        const remaining = nextAllowed.getTime() - Date.now();
-        const hours = Math.floor(remaining / 3600000);
-        const minutes = Math.ceil((remaining % 3600000) / 60000);
-        throw new Error(`COOLDOWN:${hours}:${minutes}`);
+      if (recent && recent.length > 0) {
+        const lastMs = new Date(recent[0].created_at).getTime();
+        const nextMs = lastMs + 3 * 60 * 60 * 1000;
+        const remainMs = nextMs - Date.now();
+        const h = Math.floor(remainMs / 3600000);
+        const m = Math.ceil((remainMs % 3600000) / 60000);
+        throw new Error(`COOLDOWN:${h}:${m}`);
       }
 
-      const { error } = await supabase
-        .from('platform_reviews')
+      const { error } = await (supabase as any)
+        .from("platform_reviews")
         .insert({ reviewer_id: user.id, rating, comment });
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['platform-reviews'] });
+      qc.invalidateQueries({ queryKey: ["platform-reviews"] });
     },
+  });
+}
+
+export function useActiveBoosts(): UseQueryResult<ActiveBoost[]> {
+  return useQuery({
+    queryKey: ["active-boosts"],
+    queryFn: fetchActiveBoosts,
+    staleTime: 60_000,
   });
 }
 

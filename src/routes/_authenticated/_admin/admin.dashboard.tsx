@@ -13,7 +13,6 @@ import {
   Wallet,
   ArrowDownToLine,
   Truck,
-  MessageSquare,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -349,20 +348,6 @@ function AdminDashboard() {
           </p>
           <p className="text-xs text-muted-foreground mt-1">
             View all orders with buyer, seller, and status details
-          </p>
-        </Link>
-        <Link
-          to="/admin/platform-reviews"
-          className="bg-card border border-border rounded-2xl p-5 hover:border-gold/40 transition-colors group"
-        >
-          <div className="flex items-start justify-between">
-            <MessageSquare className="h-5 w-5 text-gold mb-3" />
-          </div>
-          <p className="font-display font-semibold group-hover:text-gold transition-colors">
-            Platform Reviews
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Moderate customer reviews shown on the landing page
           </p>
         </Link>
       </div>
