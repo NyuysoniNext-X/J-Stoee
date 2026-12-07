@@ -1984,6 +1984,7 @@ end; $$;
 grant execute on function public.get_platform_ledger_summary() to authenticated;
 
 -- get_best_sellers
+drop function if exists public.get_best_sellers(integer);
 create or replace function public.get_best_sellers(p_limit integer default 8, p_days integer default null)
 returns table(product_id uuid, total_sold bigint)
 language plpgsql stable security definer set search_path=public as $$
@@ -1995,12 +1996,6 @@ begin
     group by oi.product_id order by 2 desc limit p_limit;
 end; $$;
 grant execute on function public.get_best_sellers(integer,integer) to authenticated,anon;
--- Keep old signature
-create or replace function public.get_best_sellers(p_limit integer default 8)
-returns table(product_id uuid, total_sold bigint) language sql stable security definer set search_path=public as $$
-  select * from public.get_best_sellers(p_limit,null);
-$$;
-grant execute on function public.get_best_sellers(integer) to authenticated,anon;
 
 -- get_active_product_boosts
 create or replace function public.get_active_product_boosts()
