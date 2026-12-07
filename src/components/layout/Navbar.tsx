@@ -76,7 +76,7 @@ export function Navbar() {
         {/* Desktop: logo | search | icons in a row */}
 
         {/* Left: hamburger (mobile) */}
-        <div className="md:hidden flex items-center w-10 shrink-0">
+        <div className="md:hidden flex items-center shrink-0">
           <button
             className="p-2 -ml-2"
             onClick={() => setMobileOpen(true)}
@@ -86,15 +86,15 @@ export function Navbar() {
           </button>
         </div>
 
-        {/* Center: logo — absolutely centered on mobile, normal flow on desktop */}
-        <div className="flex-1 flex md:flex-none md:block justify-center">
+        {/* Logo — sits right next to hamburger on mobile, normal flow on desktop */}
+        <div className="flex md:flex-none items-center">
           <Logo />
         </div>
 
         <SearchBox className="flex-1 max-w-2xl mx-auto hidden md:block" />
 
-        {/* Right: icons */}
-        <div className="flex items-center gap-1 shrink-0 md:ml-auto min-w-[theme(spacing.10)]">
+        {/* Right: icons pushed to far right on mobile */}
+        <div className="flex items-center gap-1 ml-auto md:ml-auto shrink-0">
           <Button
             variant="ghost"
             size="icon"
