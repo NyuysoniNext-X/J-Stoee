@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Star, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { usePlatformReviews } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -27,19 +27,27 @@ function displayName(review: { reviewer_name: string | null }): string {
   return review.reviewer_name ?? "Anonymous";
 }
 
-/** Number of visible cards: 1 on mobile, 2 on md, 3 on lg. */
+type Review = {
+  id: string;
+  rating: number;
+  comment: string;
+  reviewer_name: string | null;
+  created_at: string;
+};
+
+/** Number of visible cards: 1 on mobile, 2 at sm (640px), 3 at lg. */
 function usePerView(): number {
   const [perView, setPerView] = useState(1);
 
   useEffect(() => {
-    const md = window.matchMedia("(min-width: 768px)");
+    const sm = window.matchMedia("(min-width: 640px)");
     const lg = window.matchMedia("(min-width: 1024px)");
-    const update = () => setPerView(lg.matches ? 3 : md.matches ? 2 : 1);
+    const update = () => setPerView(lg.matches ? 3 : sm.matches ? 2 : 1);
     update();
-    md.addEventListener("change", update);
+    sm.addEventListener("change", update);
     lg.addEventListener("change", update);
     return () => {
-      md.removeEventListener("change", update);
+      sm.removeEventListener("change", update);
       lg.removeEventListener("change", update);
     };
   }, []);
@@ -47,31 +55,115 @@ function usePerView(): number {
   return perView;
 }
 
+function ReviewCard({ review }: { review: Review }) {
+  return (
+    <div className="bg-card border border-border rounded-2xl p-5 shadow-elegant flex flex-col gap-3 h-full">
+      {/* Stars */}
+      <div className="flex gap-0.5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Star
+            key={i}
+            className={cn(
+              "h-4 w-4",
+              i < review.rating ? "fill-gold text-gold" : "fill-muted text-muted-foreground",
+            )}
+          />
+        ))}
+      </div>
+
+      {/* Comment */}
+      <p className="text-sm leading-relaxed flex-1">"{review.comment}"</p>
+
+      {/* Footer */}
+      <div className="flex items-center gap-2 mt-auto pt-1 border-t border-border">
+        <div className="h-8 w-8 rounded-full bg-gradient-to-br from-gold/80 to-gold flex items-center justify-center text-gold-foreground text-xs font-bold shrink-0">
+          {avatarInitial(review)}
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold truncate">{displayName(review)}</p>
+          <p className="text-xs text-muted-foreground">{relativeDate(review.created_at)}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Seamless infinite carousel.
+ *
+ * The track holds [last `perView` clones][real cards][first `perView` clones].
+ * `pos` is the index of the leftmost visible item; the valid range for real
+ * cards is `perView..count` (the last full position shows the final `perView`
+ * real cards), so the viewport is never pushed into blank space. Sliding one
+ * slot past the end (or before the start) lands on the clones, and after the
+ * transition finishes we jump back to the equivalent real position with the
+ * transition disabled, so the loop is visually seamless.
+ */
 export function PlatformReviews() {
   const { data: reviews, isLoading, isError } = usePlatformReviews();
-  const [index, setIndex] = useState(0);
+  const [pos, setPos] = useState(1);
+  const [smooth, setSmooth] = useState(true);
   const [paused, setPaused] = useState(false);
   const perView = usePerView();
+  const jumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Which navigation produced the current pos, so the wrap effect only
+  // reacts to slides we initiated and never to a load-time clamp.
+  const lastAction = useRef<"next" | "prev" | null>(null);
 
   const count = reviews?.length ?? 0;
+  const looping = count > perView;
+
+  /** Reposition instantly (no slide animation). */
+  const jumpTo = (next: number) => {
+    setSmooth(false);
+    setPos(next);
+    requestAnimationFrame(() => requestAnimationFrame(() => setSmooth(true)));
+  };
+
+  // Keep pos valid: 0 when everything fits, inside [perView, count] otherwise.
+  useEffect(() => {
+    if (!looping) {
+      if (pos !== 0) jumpTo(0);
+      return;
+    }
+    if (pos < perView || pos > count) jumpTo(perView);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [perView, count, looping]);
+
+  // Wrap: after sliding onto the clones, jump to the matching real position.
+  useEffect(() => {
+    if (!looping) return;
+    if (pos === count + 1 && lastAction.current === "next") {
+      jumpTimer.current = setTimeout(() => jumpTo(perView), 520);
+    } else if (pos === perView - 1 && lastAction.current === "prev") {
+      jumpTimer.current = setTimeout(() => jumpTo(count), 520);
+    }
+    return () => {
+      if (jumpTimer.current) clearTimeout(jumpTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pos, perView, count, looping]);
 
   // Auto-play: advance one card every 4 seconds, paused on hover.
   useEffect(() => {
-    if (paused || count <= perView) return;
-    const id = setInterval(
-      () => setIndex((i) => (i + 1) % count),
-      4000,
-    );
+    if (paused || !looping) return;
+    const id = setInterval(() => {
+      lastAction.current = "next";
+      setPos((p) => (p >= count + 1 ? p : p + 1));
+    }, 4000);
     return () => clearInterval(id);
-  }, [paused, count, perView]);
+  }, [paused, count, looping]);
 
-  // Keep the index valid when the viewport changes.
-  useEffect(() => {
-    if (count > 0 && index >= count) setIndex(0);
-  }, [count, index]);
-
-  const goPrev = () => setIndex((i) => (i - 1 + count) % count);
-  const goNext = () => setIndex((i) => (i + 1) % count);
+  const goPrev = () => {
+    if (!looping || pos <= perView - 1) return;
+    lastAction.current = "prev";
+    setPos((p) => p - 1);
+  };
+  const goNext = () => {
+    if (!looping || pos >= count + 1) return;
+    lastAction.current = "next";
+    setPos((p) => p + 1);
+  };
 
   if (isLoading) {
     return (
@@ -97,6 +189,14 @@ export function PlatformReviews() {
     );
   }
 
+  const items = looping
+    ? [
+        ...reviews.slice(count - perView).map((r) => ({ review: r, key: `head-${r.id}` })),
+        ...reviews.map((r) => ({ review: r, key: r.id })),
+        ...reviews.slice(0, perView).map((r) => ({ review: r, key: `tail-${r.id}` })),
+      ]
+    : reviews.map((r) => ({ review: r, key: r.id }));
+
   return (
     <div
       className="relative"
@@ -107,42 +207,20 @@ export function PlatformReviews() {
       <div className="overflow-hidden">
         {/* Track */}
         <div
-          className="flex transition-transform duration-500 ease-out"
-          style={{ transform: `translateX(-${(index * 100) / perView}%)` }}
+          className={cn(
+            "flex",
+            smooth
+              ? "transition-transform duration-500 ease-out motion-reduce:transition-none"
+              : "transition-none",
+          )}
+          style={{ transform: `translateX(-${(pos * 100) / perView}%)` }}
         >
-          {reviews.map((review) => (
+          {items.map(({ review, key }) => (
             <div
-              key={review.id}
-              className="w-full md:w-1/2 lg:w-1/3 shrink-0 px-2.5"
+              key={key}
+              className="w-full sm:w-1/2 lg:w-1/3 shrink-0 px-2.5"
             >
-              <div className="bg-card border border-border rounded-2xl p-5 shadow-elegant flex flex-col gap-3 h-full">
-                {/* Stars */}
-                <div className="flex gap-0.5">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className={cn(
-                        "h-4 w-4",
-                        i < review.rating ? "fill-gold text-gold" : "fill-muted text-muted-foreground",
-                      )}
-                    />
-                  ))}
-                </div>
-
-                {/* Comment */}
-                <p className="text-sm leading-relaxed flex-1">"{review.comment}"</p>
-
-                {/* Footer */}
-                <div className="flex items-center gap-2 mt-auto pt-1 border-t border-border">
-                  <div className="h-8 w-8 rounded-full bg-gradient-to-br from-gold/80 to-gold flex items-center justify-center text-gold-foreground text-xs font-bold shrink-0">
-                    {avatarInitial(review)}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate">{displayName(review)}</p>
-                    <p className="text-xs text-muted-foreground">{relativeDate(review.created_at)}</p>
-                  </div>
-                </div>
-              </div>
+              <ReviewCard review={review} />
             </div>
           ))}
         </div>
