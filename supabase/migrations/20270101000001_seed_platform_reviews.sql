@@ -16,9 +16,9 @@ begin
   -- Ghost users (seed-only accounts, no real login)
   insert into auth.users (id, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data, aud, role)
   values
-    (u1, 'seed.onyx@gmail.com',   '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Aïcha M."}',   'authenticated', 'authenticated'),
-    (u2, 'seed.leelenasheri@gmail.com', '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Yannick K."}', 'authenticated', 'authenticated'),
-    (u3, 'seed.joshuaalomboseh@gmail.com',   '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Linda T."}',   'authenticated', 'authenticated'),
+    (u1, 'seed.onyx@gmail.com',   '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Onyx M."}',   'authenticated', 'authenticated'),
+    (u2, 'seed.leelenasheri@gmail.com', '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Asheri K."}', 'authenticated', 'authenticated'),
+    (u3, 'seed.joshuaalomboseh@gmail.com',   '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Josh T."}',   'authenticated', 'authenticated'),
     (u4, 'seed.leedevtechhub@gmail.com',    '', now(), now(), now(), '{"provider":"email"}', '{"display_name":"Paul N."}',    'authenticated', 'authenticated')
   on conflict (id) do nothing;
 
@@ -26,9 +26,9 @@ begin
   -- but we insert explicitly in case it doesn't fire for manual inserts)
   insert into public.profiles (id, display_name, created_at, updated_at)
   values
-    (u1, 'Aïcha M.',   now(), now()),
-    (u2, 'Yannick K.', now(), now()),
-    (u3, 'Linda T.',   now(), now()),
+    (u1, 'Onyx M.',   now(), now()),
+    (u2, 'Asheri K.', now(), now()),
+    (u3, 'Josh T.',   now(), now()),
     (u4, 'Paul N.',    now(), now())
   on conflict (id) do nothing;
 
