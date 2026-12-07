@@ -247,13 +247,16 @@ export function Navbar() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-background p-6 overflow-y-auto overscroll-contain" style={{ maxHeight: "100dvh" }}>
-            <div className="flex items-center justify-between mb-6">
+          <div className="fixed left-0 top-0 w-80 max-w-[85vw] bg-background flex flex-col" style={{ height: "100dvh" }}>
+            {/* Header with close button — always visible, never scrolls away */}
+            <div className="flex items-center justify-between p-6 pb-4 shrink-0">
               <Logo />
               <button onClick={() => setMobileOpen(false)} aria-label={t("nav.close")}>
                 <X className="h-5 w-5" />
               </button>
             </div>
+            {/* Scrollable nav content */}
+            <div className="flex-1 overflow-y-auto overscroll-contain px-6 pb-6">
             <SearchBox className="mb-6" onNavigate={() => setMobileOpen(false)} />
             <div className="space-y-1">
               <Link
@@ -439,7 +442,8 @@ export function Navbar() {
                 </button>
               </div>
             </div>
-          </div>
+            </div>{/* end scrollable content */}
+          </div>{/* end drawer panel */}
         </div>
       )}
     </header>
