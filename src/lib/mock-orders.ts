@@ -1,3 +1,6 @@
+// DEPRECATED: This file is no longer used. Order tracking now uses real database data.
+// See src/routes/orders.track.$id.tsx for the current implementation.
+
 export type OrderStatus = "placed" | "packed" | "shipping" | "delivered" | "cancelled";
 
 export type Order = {
