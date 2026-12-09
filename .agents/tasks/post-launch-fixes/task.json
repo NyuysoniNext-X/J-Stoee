@@ -1,0 +1,7 @@
+{
+  "task_id": "task-post-launch-fixes",
+  "task_description": "Fix 11 post-launch issues in J-STORE e-commerce platform: admin orders display, storage buckets, seller pickup flow, dual confirmation, delivery agent balance, escrow release, revenue recording, seller income, shipping fee, revenue timing, and payment confirmation UI.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

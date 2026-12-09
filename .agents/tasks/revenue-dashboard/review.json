@@ -1,0 +1,30 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "label": "Commission card label/value mismatch",
+      "severity": "minor",
+      "confidence": "confirmed",
+      "detail": "The super-admin card labeled 'commission (30 days)' (roles.commission_30d) is fed ledger.total_commission_earned, an all-time figure, because no 30-day commission field exists in either RPC. Relabel the card or add a date-bounded commission sum to get_platform_ledger_summary."
+    },
+    {
+      "label": "Silent RPC failure",
+      "severity": "minor",
+      "confidence": "likely",
+      "detail": "A failing revenue RPC shows only an em dash on the card, with no log, toast, or query-client error handler, so dashboard blanks are not diagnosable. Add error reporting."
+    },
+    {
+      "label": "Hand-typed RPC payload drift",
+      "severity": "minor",
+      "confidence": "likely",
+      "detail": "PlatformRevenueStats/PlatformLedgerSummary are hand-written casts from Json, so key renames in the RPCs will not be caught by tsc. Re-verify the payload shape whenever the RPCs are edited."
+    },
+    {
+      "label": "Remaining mock stat cards",
+      "severity": "info",
+      "confidence": "confirmed",
+      "detail": "Pending approvals, new users, active sellers, all delta captions, and the seller/delivery/customer stat sets are still hardcoded mock values (pre-existing, outside this task's revenue scope). Claim in a follow-up task."
+    }
+  ],
+  "reviewDoc": "c:\\Users\\Owner\\Desktop\\J-Stoee\\.agents\\tasks\\revenue-dashboard\\review.md"
+}

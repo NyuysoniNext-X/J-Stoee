@@ -1,0 +1,38 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Implement seller 'Ready for delivery' with pickup point and dual confirmation flow. Seller sets ready status and pickup address (visible to admin/delivery-agent/super-admin/seller). Product price hidden from delivery agents. Dual confirmation: both buyer AND delivery agent confirm delivery; both seller AND delivery agent confirm pickup.",
+  "status": "completed",
+  "steps": [
+    "1. Add pickup_address column to deliveries table via migration: ALTER TABLE public.deliveries ADD COLUMN IF NOT EXISTS pickup_address TEXT;",
+    "2. Modify seller.orders.tsx to show pickup address input field when seller clicks 'Ready for pickup'. Store address in deliveries.pickup_address and set seller_ready_at.",
+    "3. Update mark_delivery_ready RPC to accept optional pickup_address parameter and store it.",
+    "4. Update get_courier_deliveries RPC to include pickup_address but EXCLUDE order_total (hide price from delivery agents). The RPC already has seller_address from seller_stores.",
+    "5. Add seller_confirmed_pickup and courier_confirmed_pickup boolean columns to deliveries (already in post_launch migration but verify).",
+    "6. Add buyer_confirmed_delivery and courier_confirmed_delivery columns to deliveries table.",
+    "7. Modify delivery.dashboard.tsx to show 'Confirm Pickup' button when status is 'picked_up' - updates courier_confirmed_pickup to true.",
+    "8. Modify seller.orders.tsx to show 'Confirm Pickup' button when delivery agent has picked up - updates seller_confirmed_pickup to true.",
+    "9. Modify delivery.dashboard.tsx to show 'Confirm Delivery' button when status is 'delivered' - updates courier_confirmed_delivery to true.",
+    "10. Modify orders.index.tsx buyer view to show 'Confirm Delivery' button when delivered - updates buyer_confirmed_delivery to true.",
+    "11. Update delivery status guard to require both seller_confirmed_pickup AND courier_confirmed_pickup before status can change from 'picked_up' to 'in_transit'.",
+    "12. Update escrow release logic to require both buyer_confirmed_delivery AND courier_confirmed_delivery."
+  ],
+  "acceptance_criteria": [
+    "Seller can set pickup address when marking order ready",
+    "Pickup address visible to admin, delivery agent, super-admin, seller",
+    "Delivery agent cannot see product price (order_total)",
+    "Both seller and delivery agent must confirm pickup",
+    "Both buyer and delivery agent must confirm delivery",
+    "Escrow only releases after dual delivery confirmation"
+  ],
+  "verification": [
+    "Run `npm run build` - must compile without errors",
+    "Apply database migration - verify new columns exist",
+    "Test: as seller, mark order ready with pickup address",
+    "Test: as delivery agent, verify order_total not shown but pickup address is visible",
+    "Test: confirm pickup from both seller and delivery agent sides",
+    "Test: confirm delivery from both buyer and delivery agent sides"
+  ],
+  "blocked_reason": null,
+  "findings": "Implementation completed:\n\n**Database Changes (20261112000002_jstore_post_launch_features.sql):**\n- Added pickup_address column to deliveries table\n- Added buyer_confirmed_delivery and courier_confirmed_delivery columns to deliveries table\n- Updated mark_delivery_ready RPC to accept optional pickup_address parameter\n- Updated get_courier_deliveries RPC to include pickup_address but EXCLUDE order_total (hiding price from delivery agents)\n- Updated get_admin_deliveries RPC to include pickup_address and confirmation flags\n- Added confirm_seller_pickup RPC for sellers to confirm pickup\n- Added confirm_courier_pickup RPC for couriers to confirm pickup\n- Added confirm_courier_delivery RPC for couriers to confirm delivery with automatic escrow release\n- Updated guard_delivery_status_transition to require both seller and courier pickup confirmation before in_transit\n- Updated confirm_delivery_received to only release escrow when both buyer AND courier have confirmed\n\n**Frontend Changes:**\n- seller.orders.tsx: Added pickup address dialog with input field, confirm pickup button, and confirmation status display\n- delivery.dashboard.tsx: Removed order_total display, added confirm pickup/delivery buttons, confirmation status indicators\n- orders.index.tsx: Updated buyer confirm delivery message to reflect dual confirmation requirement\n\n**Build:** npm run build completed successfully"
+}

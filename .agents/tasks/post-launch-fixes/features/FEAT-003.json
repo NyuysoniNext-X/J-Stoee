@@ -1,0 +1,36 @@
+{
+  "id": "FEAT-003",
+  "type": "fix",
+  "description": "Fix delivery agent balance updates, escrow release, payment recording, seller income, and revenue timing. Delivery agent balance should update after successful delivery. Release escrow fails with 'invalid input'. Payments should be recorded in superadmin revenue dashboard. Seller income recorded after escrow release. Platform revenue only recorded after confirmed delivery (not just payment). Buyer payment confirmation screen shows confirmed status.",
+  "status": "pending",
+  "steps": [
+    "1. Debug release_order_escrow RPC - the function expects p_group parameter but admin.payments.tsx calls it correctly. Check if function signature matches and if the order_group exists with payment_status 'held_in_escrow' or 'confirmed'. Add logging or fix parameter name mismatch if any.",
+    "2. Verify credit_delivery_agent trigger fires correctly - it should insert into delivery_wallet_transactions when delivery status changes to 'delivered'. Check the trigger condition: WHEN (new.status = 'delivered' AND old.status <> 'delivered').",
+    "3. Ensure delivery_wallet_transactions are visible in delivery.dashboard.tsx earnings section. The get_delivery_agent_earnings RPC should sum these correctly.",
+    "4. Add seller_wallet_transactions insert to release_order_escrow and confirm_delivery_received RPCs - when escrow is released, insert 'sale' type transaction for seller with the net amount (subtotal - commission).",
+    "5. Modify get_platform_revenue_stats RPC to only count revenue from order_groups where associated deliveries have both buyer_confirmed_delivery AND courier_confirmed_delivery, or from orders with status 'completed'.",
+    "6. Update super-admin.dashboard.tsx revenue tab to show the correct metrics from get_platform_revenue_stats and get_platform_ledger_summary.",
+    "7. In orders.index.tsx, when payment_status is 'held_in_escrow' or 'confirmed', show a clear 'Payment confirmed' badge and message to buyer. The paymentBadge function already handles this - verify it's showing correctly.",
+    "8. In admin.payments.tsx escrow section, ensure orders show up correctly when payment_status is 'held_in_escrow'. The query filters for this status.",
+    "9. Add commission_rate_snapshot column to orders if not exists - needed for correct seller payout calculation. Verify it's populated during order creation in place_order RPC.",
+    "10. Verify platform_ledger entries are created correctly: 'payment_received' when payment confirmed, 'commission_earned' and 'seller_paid' when escrow released."
+  ],
+  "acceptance_criteria": [
+    "Delivery agent balance updates on delivery.dashboard.tsx after successful delivery",
+    "Admin can release escrow without 'invalid input' error",
+    "Seller wallet shows income after escrow release",
+    "Superadmin revenue dashboard shows all payments and platform ledger entries",
+    "Platform revenue only recorded after confirmed delivery (dual confirmation)",
+    "Buyer sees clear 'Payment confirmed' status on orders page"
+  ],
+  "verification": [
+    "Run `npm run build` - must compile without errors",
+    "Test: complete a delivery and verify delivery agent balance increases",
+    "Test: admin releases escrow - should succeed and credit seller wallet",
+    "Test: check seller.wallet.tsx shows new income transaction",
+    "Test: check super-admin.dashboard.tsx revenue tab shows updated totals",
+    "Test: buyer sees 'Payment confirmed' badge on orders.index.tsx"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

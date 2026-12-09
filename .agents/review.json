@@ -1,0 +1,12 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "location": "supabase/functions/auto-assign-deliveries/index.ts:54",
+      "issue": "Admin notification insert references non-existent 'link' column. The notifications table schema (from 20270101000000_jstore_consolidated.sql:1189-1197) only has: id, user_id, channel, title, body, is_read, related_order_id, created_at. The 'link' field will cause a database error when the edge function attempts to notify admins about auto-assignment failures.",
+      "recommendation": "Remove the 'link' field from the notification insert statement at line 54. Change the insert to only include valid columns: user_id, title, and body."
+    }
+  ],
+  "reviewDoc": "c:\\Users\\Owner\\Desktop\\J-Stoee\\.agents\\review.md"
+}

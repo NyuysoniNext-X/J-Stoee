@@ -1,0 +1,29 @@
+{
+  "project_type": "React + TypeScript frontend with Supabase backend (PostgreSQL + Storage + Edge Functions)",
+  "language": "TypeScript",
+  "build_system": "Vite + npm workspaces",
+  "test_framework": "None detected - manual testing required",
+  "build_command": "npm run build",
+  "test_command": "npm run lint",
+  "verification_instructions": "1. Run `npm run build` to verify TypeScript compiles without errors\n2. Test each feature manually in the browser with Supabase local or remote instance\n3. Verify database migrations apply cleanly via Supabase SQL editor",
+  "snapshot_or_generated_files": null,
+  "environment_constraints": "Supabase project required with storage buckets and database migrations applied. Edge functions for payments may need deployment.",
+  "contribution_requirements": "No AGENTS.md or CONTRIBUTING.md found. Follow existing code patterns.",
+  "key_patterns": "React Query for data fetching, Supabase client for database/storage, TanStack Router for routing, sonner for toasts, lucide-react for icons",
+  "relevant_files": [
+    "src/routes/_authenticated/_admin/admin.payments.tsx",
+    "src/routes/_authenticated/_admin/admin.deliveries.tsx",
+    "src/routes/_authenticated/_admin/admin.dashboard.tsx",
+    "src/routes/_authenticated/_seller/seller.orders.tsx",
+    "src/routes/_authenticated/_seller/seller.wallet.tsx",
+    "src/routes/_authenticated/_super_admin/super-admin.dashboard.tsx",
+    "src/routes/_authenticated/delivery.dashboard.tsx",
+    "src/routes/_authenticated/orders.index.tsx",
+    "src/routes/checkout.tsx",
+    "src/routes/seller.register.tsx",
+    "src/routes/delivery.apply.tsx",
+    "supabase/migrations/20261112000002_jstore_post_launch_features.sql",
+    "supabase/migrations/20260708000000_jstore_initial_schema.sql"
+  ],
+  "directory_structure": "src/routes/ - TanStack Router file-based routes with _authenticated for protected routes, _admin/_seller/_super_admin for role-specific dashboards. supabase/migrations/ - SQL migration files."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-004",
+  "type": "fix",
+  "description": "Set default shipping fee to 1500 XAF across the platform. Currently checkout.tsx has tiers with 2500 for instant and 1500 for normal delivery. Update default selection and ensure shipping fee is consistent.",
+  "status": "pending",
+  "steps": [
+    "1. In checkout.tsx DELIVERY_ZONES constant, set the 'Normal (48-72hrs)' tier as the default (fee: 1500). The zoneIdx state is already initialized to 1 which should be the 1500 fee tier.",
+    "2. Verify all cities (Douala, Yaounde, Buea) have the same tier structure with 1500 as the base 'Normal' fee.",
+    "3. Search for any hardcoded shipping fee references elsewhere in the codebase and update to 1500.",
+    "4. Update any database seed data or delivery_zones table default values if applicable.",
+    "5. Consider adding a platform_settings table or env variable for configurable shipping fees in future."
+  ],
+  "acceptance_criteria": [
+    "Default shipping fee at checkout is 1500 XAF for 'Normal (48-72hrs)' option",
+    "Instant/Same-day option remains at 2500 XAF",
+    "Free delivery threshold (50,000 XAF) still applies correctly"
+  ],
+  "verification": [
+    "Run `npm run build` - must compile without errors",
+    "Test: go to checkout page - verify default delivery option shows 1500 XAF",
+    "Test: select different cities - verify 1500 is default for all managed cities"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
